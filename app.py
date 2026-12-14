@@ -52,29 +52,33 @@ if IS_PRODUCTION:
     app.config['SESSION_COOKIE_SECURE'] = True
     app.config['REMEMBER_COOKIE_SECURE'] = True
 
-# Configure logging
+# Configure logging (production: warnings and errors to the host's log stream)
 if IS_PRODUCTION:
-    logging.basicConfig(
-        level=logging.ERROR,
-        format='%(asctime)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.FileHandler('/var/www/uplift_app/error.log'),
-        ]
-    )
-    log = logging.getLogger('werkzeug')
-    log.setLevel(logging.ERROR)
+    log_handlers = [logging.StreamHandler()]
+    if os.path.isdir('/var/www/uplift_app'):
+        log_handlers.append(logging.FileHandler('/var/www/uplift_app/error.log'))
+    logging.basicConfig(level=logging.WARNING, format='%(asctime)s - %(levelname)s - %(message)s', handlers=log_handlers)
+    logging.getLogger('werkzeug').setLevel(logging.ERROR)
 else:
     logging.basicConfig(level=logging.INFO)
+
+# Behind a hosting proxy (Render, Cloudflare): trust X-Forwarded-* so URLs use https and the real host
+if IS_PRODUCTION:
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 # Database Configuration
 if IS_PRODUCTION:
     print("🚀 PRODUCTION MODE: Using DATABASE_URL")
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
-    if not app.config['SQLALCHEMY_DATABASE_URI']:
+    database_url = os.environ.get('DATABASE_URL', '')
+    if not database_url:
         raise RuntimeError('DATABASE_URL environment variable must be set in production')
-    UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', '/var/www/uplift_app/static/uploads')
+    if database_url.startswith('postgres://'):  # some hosts give the old scheme name
+        database_url = 'postgresql://' + database_url[len('postgres://'):]
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+    UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', os.path.join(app.root_path, 'static', 'uploads'))
     
-    # Optimized connection pool for IONOS VPS
+    # Small connection pool (free database plans allow few connections)
     app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
         'pool_pre_ping': True,
         'pool_recycle': 280,
@@ -96,7 +100,7 @@ else:
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 86400 if IS_PRODUCTION else 0  # let browsers/Cloudflare cache static files
 app.config['SQLALCHEMY_ECHO'] = False  # ✅ CRITICAL: Disable SQL logging
 
 # Image Upload Configuration
@@ -573,19 +577,49 @@ def ensure_schema():
 # EMAIL FUNCTIONS
 # ============================================================================
 
-def send_email(to_email, subject, body):
+def email_configured():
+    return bool(os.environ.get('BREVO_API_KEY') or (app.config.get('MAIL_USERNAME') and app.config.get('MAIL_PASSWORD')))
+
+
+def _mail_sender():
+    sender = os.environ.get('MAIL_FROM') or app.config.get('MAIL_USERNAME') or ''
     try:
+        name = get_site_info()['brand_name'].title()
+    except Exception:
+        name = 'Uplift'
+    return sender, name
+
+
+def send_email(to_email, subject, body):
+    """Send an HTML email. Uses the Brevo HTTP API when BREVO_API_KEY is set
+    (works on hosts that block SMTP, like Render's free plan), otherwise Gmail SMTP."""
+    try:
+        api_key = os.environ.get('BREVO_API_KEY')
+        if api_key:
+            import json
+            import urllib.request
+            sender, name = _mail_sender()
+            payload = json.dumps({
+                'sender': {'email': sender, 'name': name},
+                'to': [{'email': to_email}],
+                'subject': subject,
+                'htmlContent': body,
+            }).encode('utf-8')
+            req = urllib.request.Request('https://api.brevo.com/v3/smtp/email', data=payload, method='POST',
+                                         headers={'api-key': api_key, 'Content-Type': 'application/json',
+                                                  'Accept': 'application/json'})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return 200 <= resp.status < 300
+
         msg = MIMEMultipart()
         msg['From'] = app.config['MAIL_USERNAME']
         msg['To'] = to_email
         msg['Subject'] = subject
         msg.attach(MIMEText(body, 'html'))
-        
-        server = smtplib.SMTP(app.config['MAIL_SERVER'], app.config['MAIL_PORT'])
+        server = smtplib.SMTP(app.config['MAIL_SERVER'], app.config['MAIL_PORT'], timeout=15)
         server.starttls()
         server.login(app.config['MAIL_USERNAME'], app.config['MAIL_PASSWORD'])
-        text = msg.as_string()
-        server.sendmail(app.config['MAIL_USERNAME'], to_email, text)
+        server.sendmail(app.config['MAIL_USERNAME'], to_email, msg.as_string())
         server.quit()
         return True
     except Exception as e:
@@ -595,7 +629,7 @@ def send_email(to_email, subject, body):
 
 def send_email_async(to_email, subject, body):
     """Send an email without making the customer wait for the mail server."""
-    if not to_email or not app.config.get('MAIL_USERNAME') or not app.config.get('MAIL_PASSWORD'):
+    if not to_email or not email_configured():
         return
     threading.Thread(target=send_email, args=(to_email, subject, body), daemon=True).start()
 
@@ -3260,65 +3294,60 @@ def set_primary_image(image_id):
 @login_required
 @admin_required
 def upload_image():
-    """Upload image - automatically works with both local and production"""
+    """Upload an image. Stored in Supabase Storage when configured (survives redeploys),
+    otherwise in static/uploads on this machine."""
+    if 'image' not in request.files or not request.files['image'].filename:
+        return jsonify({'success': False, 'message': 'No file selected'}), 400
+    file = request.files['image']
+    if not allowed_file(file.filename):
+        return jsonify({'success': False, 'message': 'Invalid file type. Allowed: PNG, JPG, JPEG, GIF, WEBP'}), 400
+    data = file.read()
+    content_type = sniff_image_type(data)
+    if not content_type:
+        return jsonify({'success': False, 'message': 'That file is not a valid image.'}), 400
+    filename = datetime.now().strftime('%Y%m%d_%H%M%S_') + secrets.token_hex(3) + '_' + secure_filename(file.filename)
     try:
-        if 'image' not in request.files:
-            return jsonify({'success': False, 'message': 'No file uploaded'}), 400
-        
-        file = request.files['image']
-        
-        if file.filename == '':
-            return jsonify({'success': False, 'message': 'No file selected'}), 400
-        
-        if file and allowed_file(file.filename):
-            # Secure the filename
-            filename = secure_filename(file.filename)
-            
-            # Add timestamp to avoid filename conflicts
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_')
-            filename = timestamp + filename
-            
-            # Full path to save file
-            filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            
-            # Save the file
-            file.save(filepath)
-            
-            # Set proper permissions (important for VPS, only on Unix-based systems)
-            if os.name != 'nt':  # Not Windows
-                try:
-                    os.chmod(filepath, 0o644)
-                except:
-                    pass  # Ignore permission errors
-            
-            # Return the web-accessible URL path
-            image_url = '/static/uploads/' + filename
-            
-            log_action(f"✓ Image uploaded successfully:")
-            log_action(f"  Filename: {filename}")
-            log_action(f"  Saved to: {filepath}")
-            log_action(f"  URL: {image_url}")
-            log_action(f"  Environment: {'PRODUCTION (VPS)' if IS_PRODUCTION else 'DEVELOPMENT (Local)'}")
-            
-            return jsonify({
-                'success': True, 
-                'image_url': image_url,
-                'message': 'Image uploaded successfully'
-            })
-        
-        return jsonify({
-            'success': False, 
-            'message': 'Invalid file type. Allowed: PNG, JPG, JPEG, GIF, WEBP'
-        }), 400
-    
+        image_url = store_upload(filename, data, content_type)
     except Exception as e:
-        log_action(f"✗ Upload error: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({
-            'success': False, 
-            'message': 'Upload failed. Please try a different image.'
-        }), 500
+        app.logger.error(f"Upload failed: {e}")
+        return jsonify({'success': False, 'message': 'Upload failed. Please try again.'}), 500
+    log_action(f"Image uploaded: {image_url}")
+    return jsonify({'success': True, 'image_url': image_url, 'message': 'Image uploaded successfully'})
+
+
+def sniff_image_type(data):
+    """Content type from the file's first bytes (don't trust the file name)."""
+    if data[:3] == b'\xff\xd8\xff':
+        return 'image/jpeg'
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        return 'image/png'
+    if data[:6] in (b'GIF87a', b'GIF89a'):
+        return 'image/gif'
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        return 'image/webp'
+    return None
+
+
+def store_upload(filename, data, content_type):
+    """Save bytes and return a public URL."""
+    supabase_url = os.environ.get('SUPABASE_URL', '').rstrip('/')
+    service_key = os.environ.get('SUPABASE_SERVICE_KEY', '')
+    if supabase_url and service_key:
+        import urllib.request
+        bucket = os.environ.get('SUPABASE_BUCKET', 'uploads')
+        req = urllib.request.Request(f'{supabase_url}/storage/v1/object/{bucket}/{filename}', data=data, method='POST',
+                                     headers={'Authorization': f'Bearer {service_key}', 'apikey': service_key,
+                                              'Content-Type': content_type, 'x-upsert': 'false',
+                                              'Cache-Control': 'max-age=31536000'})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            if resp.status >= 300:
+                raise RuntimeError(f'Supabase upload returned {resp.status}')
+        return f'{supabase_url}/storage/v1/object/public/{bucket}/{filename}'
+    path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    with open(path, 'wb') as fh:
+        fh.write(data)
+    return '/static/uploads/' + filename
+
 
 @app.route('/admin')
 @login_required
