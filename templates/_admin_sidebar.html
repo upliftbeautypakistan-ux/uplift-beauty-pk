@@ -1,0 +1,29 @@
+{# Shared admin sidebar. Highlights the current page and shows "needs attention" counts. #}
+{%- set ep = request.endpoint -%}
+{%- macro item(endpoint, icon, label, badge=0, also=()) -%}
+<li><a href="{{ url_for(endpoint) }}"{% if ep == endpoint or ep in also %} class="active"{% endif %}>
+    <i class="fas fa-{{ icon }}"></i> {{ label }}{% if badge %} <span style="background:#e53935;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:6px;">{{ badge }}</span>{% endif %}
+</a></li>
+{%- endmacro %}
+<div class="admin-logo">
+    <h2>{{ site.brand_name if site is defined else 'UPLIFT' }}</h2>
+    <p>Admin Panel</p>
+</div>
+<ul class="admin-menu">
+    {{ item('admin_dashboard', 'th-large', 'Dashboard') }}
+    {{ item('admin_orders', 'shopping-cart', 'Orders', admin_badges.pending_orders if admin_badges is defined else 0) }}
+    {{ item('admin_products', 'box', 'Products', 0, ('admin_add_product', 'admin_edit_product', 'admin_product_images')) }}
+    {{ item('admin_product_reviews', 'comments', 'Product Reviews', admin_badges.pending_reviews if admin_badges is defined else 0) }}
+    {{ item('admin_stock_alerts', 'bell', 'Stock Alerts', admin_badges.stock_alerts if admin_badges is defined else 0) }}
+    {{ item('admin_hero_slides', 'images', 'Hero Slides') }}
+    {{ item('admin_routine_images', 'spa', 'Routine Images') }}
+    {{ item('admin_bundle_images', 'box-open', 'Bundle Images') }}
+    {{ item('admin_reviews', 'star', 'Home Testimonials') }}
+    {{ item('admin_subscribers', 'envelope-open-text', 'Newsletter') }}
+    {{ item('admin_shipping_settings', 'shipping-fast', 'Shipping Cost') }}
+    {{ item('admin_content', 'edit', 'Website Content') }}
+    {{ item('admin_settings', 'cog', 'Settings') }}
+    {{ item('admin_account_settings', 'user-cog', 'Account Settings') }}
+    <li><a href="{{ url_for('index') }}" target="_blank"><i class="fas fa-home"></i> View Website</a></li>
+    <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+</ul>

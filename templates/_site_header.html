@@ -1,0 +1,129 @@
+{# Shared site header (same design on every page). Set compact_header=True for inner pages. #}
+<div class="ul-topbar">
+    <button class="ul-hamburger" id="ulHamburger" type="button" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+    <p class="ul-topbar-text">{% if free_shipping.enabled %}{{ free_shipping.text }}{% endif %}</p>
+    <form class="ul-search" action="{{ url_for('search') }}" method="GET" role="search">
+        <input type="text" name="q" placeholder="Search products..." aria-label="Search products" value="{{ request.args.get('q', '') if request.endpoint == 'search' else '' }}" required>
+        <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+    </form>
+    <div class="ul-topbar-social">
+        <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        {% for name, icon, url in site.socials %}
+        <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ name }}"><i class="{{ icon }}"></i></a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="ul-side-overlay" id="ulSideOverlay"></div>
+<aside class="ul-side-menu" id="ulSideMenu" aria-label="Menu">
+    <div class="ul-side-header">
+        <div>
+            <h2>Menu</h2>
+            <p>Explore {{ site.brand_name|title }}</p>
+        </div>
+        <button class="ul-side-close" id="ulSideClose" type="button" aria-label="Close menu">&times;</button>
+    </div>
+    <nav class="ul-side-items">
+        <a href="{{ url_for('index') }}" class="ul-side-item"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="{{ url_for('collection', slug='skincare') }}" class="ul-side-item"><i class="fas fa-shopping-bag"></i><span>Shop All</span></a>
+        {% if nav_main_categories %}
+        <details class="ul-side-sub">
+            <summary><i class="fas fa-th-large"></i><span>Shop by Category</span></summary>
+            {% for category in nav_main_categories %}
+            <a href="{{ url_for('collection', slug=category.slug) }}">{{ category.name }}</a>
+            {% endfor %}
+        </details>
+        {% endif %}
+        {% if nav_skin_concerns %}
+        <details class="ul-side-sub">
+            <summary><i class="fas fa-spa"></i><span>Shop by Skin Concern</span></summary>
+            {% for concern in nav_skin_concerns %}
+            <a href="{{ url_for('collection', slug=concern.slug) }}">{{ concern.name }}</a>
+            {% endfor %}
+        </details>
+        {% endif %}
+        <a href="{{ url_for('collection', slug='bundles') }}" class="ul-side-item"><i class="fas fa-box"></i><span>Bundles</span></a>
+        <a href="{{ url_for('cart') }}" class="ul-side-item"><i class="fas fa-shopping-cart"></i><span>My Cart</span><span class="ul-side-badge" data-cart-count>{{ ul_cart_count }}</span></a>
+        <a href="{{ url_for('track_order') }}" class="ul-side-item"><i class="fas fa-truck"></i><span>Track My Order</span></a>
+        <a href="{{ url_for('about_us') }}" class="ul-side-item"><i class="fas fa-info-circle"></i><span>About Us</span></a>
+        <a href="{{ url_for('contact') }}" class="ul-side-item"><i class="fas fa-envelope"></i><span>Contact Us</span></a>
+        {% if current_user.is_authenticated %}
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="ul-side-item"><i class="fas fa-tachometer-alt"></i><span>Admin Panel</span></a>
+            {% endif %}
+            <a href="{{ url_for('wishlist') }}" class="ul-side-item"><i class="fas fa-heart"></i><span>My Wishlist</span></a>
+            <a href="{{ url_for('user_orders') }}" class="ul-side-item"><i class="fas fa-receipt"></i><span>My Orders</span></a>
+            <a href="{{ url_for('logout') }}" class="ul-side-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="ul-side-item"><i class="fas fa-sign-in-alt"></i><span>Login</span></a>
+            <a href="{{ url_for('register') }}" class="ul-side-item"><i class="fas fa-user-plus"></i><span>Sign Up</span></a>
+        {% endif %}
+    </nav>
+</aside>
+
+<header class="ul-header{% if compact_header %} ul-header--compact{% endif %}">
+    <a class="ul-logo" href="{{ url_for('index') }}" aria-label="{{ site.brand_name }} home">
+        <span class="ul-logo-circle"><img src="{{ site.logo_url }}" alt="{{ site.brand_name }} logo" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/logo.png') }}';"></span>
+        <span class="ul-brand">{{ site.brand_name }}</span>
+    </a>
+    <div class="ul-actions">
+        <button class="ul-action ul-mobile-search-toggle" id="ulSearchToggle" type="button" aria-label="Search"><i class="fas fa-search"></i></button>
+        <div class="ul-account">
+            <button class="ul-action" id="ulAccountToggle" type="button" aria-label="Account"><i class="fas fa-user"></i></button>
+            <div class="ul-account-menu" id="ulAccountMenu">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}<a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>{% endif %}
+                    <a href="{{ url_for('user_orders') }}">My Orders</a>
+                    <a href="{{ url_for('track_order') }}">Track Order</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Sign In</a>
+                    <a href="{{ url_for('register') }}">Create Account</a>
+                    <a href="{{ url_for('track_order') }}">Track Order</a>
+                {% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('wishlist') }}" class="ul-action" aria-label="Wishlist">
+            <i class="far fa-heart"></i><span class="ul-count" id="wishlistCount">{{ ul_wishlist_count }}</span>
+        </a>
+        <a href="{{ url_for('cart') }}" class="ul-action" aria-label="Cart">
+            <i class="fas fa-shopping-bag"></i><span class="ul-count" id="cartCount" data-cart-count>{{ ul_cart_count }}</span>
+        </a>
+    </div>
+</header>
+<div class="ul-mobile-search" id="ulMobileSearch">
+    <form action="{{ url_for('search') }}" method="GET" role="search">
+        <input type="text" name="q" placeholder="Search products..." aria-label="Search products" required>
+        <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+    </form>
+</div>
+
+<nav class="ul-nav" aria-label="Main">
+    <a href="{{ url_for('index') }}" class="ul-nav-btn">Home</a>
+    <a href="{{ url_for('collection', slug='skincare') }}" class="ul-nav-btn">Shop All</a>
+    {% if nav_main_categories %}
+    <div class="ul-dropdown">
+        <button class="ul-nav-btn" type="button">Shop by Category &#9662;</button>
+        <div class="ul-dropdown-menu">
+            {% for category in nav_main_categories %}
+            <a href="{{ url_for('collection', slug=category.slug) }}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% if nav_skin_concerns %}
+    <div class="ul-dropdown">
+        <button class="ul-nav-btn" type="button">Shop by Skin Concern &#9662;</button>
+        <div class="ul-dropdown-menu">
+            {% for concern in nav_skin_concerns %}
+            <a href="{{ url_for('collection', slug=concern.slug) }}">{{ concern.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    <a href="{{ url_for('collection', slug='bundles') }}" class="ul-nav-btn">Bundles</a>
+    <a href="{{ url_for('about_us') }}" class="ul-nav-btn">About Us</a>
+    <a href="{{ url_for('contact') }}" class="ul-nav-btn">Contact Us</a>
+</nav>

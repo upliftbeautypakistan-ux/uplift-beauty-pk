@@ -1,0 +1,61 @@
+{% extends "admin_base.html" %}
+{% block title %}Stock Alerts{% endblock %}
+{% block heading %}Back-in-Stock Requests{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <p class="admin-muted" style="margin-top:0;">
+        Customers who tapped <strong>Notify Me</strong> on a sold-out product. When you add stock to that product
+        (Products &gt; Edit), everyone who left an email is emailed automatically. For WhatsApp numbers, use the
+        <i class="fab fa-whatsapp"></i> button to message them, then mark the request as done.
+    </p>
+    {% if alerts %}
+    <table class="admin-table">
+        <thead><tr><th>Product</th><th>Contact</th><th>Requested</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for a in alerts %}
+            <tr id="alert-{{ a.id }}">
+                <td>
+                    {% if a.product %}<a href="{{ url_for('admin_edit_product', id=a.product.id) }}">{{ a.product.name }}</a>
+                    <div class="admin-muted" style="font-size:12px;">Stock now: {{ a.product.stock_quantity }}</div>
+                    {% else %}<em>Removed product</em>{% endif %}
+                </td>
+                <td>
+                    {% if a.email %}<div><a href="mailto:{{ a.email }}">{{ a.email }}</a></div>{% endif %}
+                    {% if a.phone %}<div>{{ a.phone }}</div>{% endif %}
+                </td>
+                <td>{{ a.created_at.strftime('%d %b %Y') }}</td>
+                <td>
+                    {% if a.notified_at %}<span style="color:#2E7D32;font-weight:bold;">Done {{ a.notified_at.strftime('%d %b') }}</span>
+                    {% else %}<span style="color:#E65100;font-weight:bold;">Waiting</span>{% endif %}
+                </td>
+                <td style="text-align:right;white-space:nowrap;">
+                    {% if a.phone and a.product %}
+                    <a class="admin-btn" style="background:#25D366;padding:6px 12px;font-size:13px;" target="_blank" rel="noopener"
+                       href="https://wa.me/{{ a.phone|wa_digits }}?text={{ ('Hi! Good news: ' ~ a.product.name ~ ' is back in stock at ' ~ site.brand_name|title ~ '.')|urlencode }}"><i class="fab fa-whatsapp"></i></a>
+                    {% endif %}
+                    {% if not a.notified_at %}
+                    <button class="admin-btn" style="padding:6px 12px;font-size:13px;" onclick="alertAction({{ a.id }}, 'done')">Mark done</button>
+                    {% endif %}
+                    <button class="admin-btn danger" onclick="alertAction({{ a.id }}, 'delete')">Remove</button>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="admin-muted" style="text-align:center;padding:30px 0;"><i class="fas fa-bell" style="font-size:36px;display:block;margin-bottom:10px;color:#B4E6B4;"></i>No requests yet. They appear here when a customer taps "Notify Me" on a sold-out product.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function alertAction(id, action) {
+    if (action === 'delete' && !confirm('Remove this request?')) return;
+    fetch('/api/admin/stock-alerts/' + id + '/' + action, { method: 'POST' })
+        .then(r => r.json())
+        .then(d => { if (d.success) location.reload(); else alert('Failed'); });
+}
+</script>
+{% endblock %}

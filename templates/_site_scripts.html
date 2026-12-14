@@ -1,0 +1,140 @@
+{# Behaviour for the shared header/footer. Safe to include once per page. #}
+<script>
+(function () {
+    function notify(message, type) {
+        if (typeof window.showToast === 'function') { window.showToast(message, type); }
+        else { alert(message); }
+    }
+
+    // Side menu
+    var burger = document.getElementById('ulHamburger');
+    var side = document.getElementById('ulSideMenu');
+    var overlay = document.getElementById('ulSideOverlay');
+    var closeBtn = document.getElementById('ulSideClose');
+    function setSide(open) {
+        if (!side) return;
+        side.classList.toggle('active', open);
+        overlay.classList.toggle('active', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+    }
+    if (burger) burger.addEventListener('click', function () { setSide(!side.classList.contains('active')); });
+    if (overlay) overlay.addEventListener('click', function () { setSide(false); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setSide(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setSide(false); });
+
+    // Account dropdown
+    var accToggle = document.getElementById('ulAccountToggle');
+    var accMenu = document.getElementById('ulAccountMenu');
+    if (accToggle && accMenu) {
+        accToggle.addEventListener('click', function (e) { e.stopPropagation(); accMenu.classList.toggle('active'); });
+        document.addEventListener('click', function (e) { if (!e.target.closest('.ul-account')) accMenu.classList.remove('active'); });
+    }
+
+    // Mobile search
+    var searchToggle = document.getElementById('ulSearchToggle');
+    var mobileSearch = document.getElementById('ulMobileSearch');
+    if (searchToggle && mobileSearch) {
+        searchToggle.addEventListener('click', function () {
+            mobileSearch.classList.toggle('active');
+            if (mobileSearch.classList.contains('active')) mobileSearch.querySelector('input').focus();
+        });
+    }
+
+    // Newsletter (saves the email on the server)
+    var form = document.getElementById('ulNewsletterForm');
+    var msg = document.getElementById('ulNewsletterMsg');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var btn = form.querySelector('button');
+            var email = form.querySelector('input[name=email]').value.trim();
+            btn.disabled = true;
+            fetch({{ url_for('newsletter_subscribe')|tojson }}, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                msg.textContent = data.message || (data.success ? 'Subscribed!' : 'Something went wrong');
+                if (data.success) form.reset();
+            })
+            .catch(function () { msg.textContent = 'Could not subscribe right now. Please try again.'; })
+            .finally(function () { btn.disabled = false; });
+        });
+    }
+
+    // Keep the cart badge in sync (used by add-to-cart buttons)
+    window.ulSetCartCount = function (count) {
+        document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = count; });
+    };
+    window.ulNotify = notify;
+
+    // ---- Add to Cart buttons on product cards: <button data-add-to-cart="ID"> ----
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-add-to-cart]');
+        if (!btn) return;
+        e.preventDefault();
+        if (btn.disabled) return;
+        var original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+        fetch('/api/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: parseInt(btn.getAttribute('data-add-to-cart'), 10), quantity: 1 })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.success) {
+                window.ulSetCartCount(data.cart_count);
+                notify('Added to cart!', 'success');
+                btn.innerHTML = '<i class="fas fa-check"></i> Added';
+                setTimeout(function () { btn.innerHTML = original; btn.disabled = false; }, 1200);
+                return;
+            }
+            notify(data.message || 'Could not add to cart', 'error');
+            btn.innerHTML = original; btn.disabled = false;
+        })
+        .catch(function () { notify('Could not add to cart', 'error'); btn.innerHTML = original; btn.disabled = false; });
+    });
+
+    // ---- Wishlist hearts (work for guests too): <button data-wishlist-id="ID"> ----
+    function setWishCount(count) {
+        document.querySelectorAll('#wishlistCount').forEach(function (el) { el.textContent = count; });
+    }
+    function paintHeart(btn, on) {
+        btn.classList.toggle('is-active', on);
+        var icon = btn.querySelector('i');
+        if (icon) { icon.classList.toggle('fas', on); icon.classList.toggle('far', !on); }
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-wishlist-id]');
+        if (!btn) return;
+        e.preventDefault();
+        var id = parseInt(btn.getAttribute('data-wishlist-id'), 10);
+        var adding = !btn.classList.contains('is-active');
+        fetch(adding ? '/api/wishlist/add' : '/api/wishlist/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: id })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (!data.success) { notify(data.message || 'Could not update wishlist', 'error'); return; }
+            document.querySelectorAll('[data-wishlist-id="' + id + '"]').forEach(function (b) { paintHeart(b, adding); });
+            setWishCount(data.wishlist_count);
+            notify(adding ? 'Added to wishlist' : 'Removed from wishlist', 'success');
+        })
+        .catch(function () { notify('Could not update wishlist', 'error'); });
+    });
+    if (document.querySelector('[data-wishlist-id]')) {
+        fetch('/api/wishlist/ids').then(function (r) { return r.json(); }).then(function (data) {
+            (data.ids || []).forEach(function (id) {
+                document.querySelectorAll('[data-wishlist-id="' + id + '"]').forEach(function (b) { paintHeart(b, true); });
+            });
+        }).catch(function () {});
+    }
+})();
+</script>

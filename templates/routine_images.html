@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routine Images - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #90EE90 0%, #B9F6CA 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            box-shadow: 4px 0 15px rgba(144, 238, 144, 0.2);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .admin-logo h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin: 5px 15px;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .admin-menu i {
+            font-size: 18px;
+            width: 25px;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            color: #90EE90;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .btn-add {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #B9F6CA 0%, #A5D6A7 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(144, 238, 144, 0.3);
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+            transition: all 0.3s;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(144, 238, 144, 0.2);
+        }
+
+        .routine-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .image-content {
+            padding: 20px;
+        }
+
+        .image-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .image-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .image-order {
+            background: #E8F5E9;
+            color: #90EE90;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            flex: 1;
+            padding: 10px;
+            background: #B9F6CA;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: #A5D6A7;
+        }
+
+        .btn-delete {
+            flex: 1;
+            padding: 10px;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #ff3333;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #90EE90;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E8F5E9;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #B9F6CA;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #B9F6CA 0%, #A5D6A7 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .info-text {
+            background: #F1F8F4;
+            border-left: 4px solid #B9F6CA;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-upload {
+            padding: 10px 20px;
+            background: #A5D6A7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-upload:hover {
+            background: #90EE90;
+        }
+
+        @media (max-width: 968px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .images-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Build Your Routine Images</h1>
+                <button class="btn-add" onclick="openRoutineModal()">
+                    <i class="fas fa-plus"></i> Add New Image
+                </button>
+            </div>
+
+            <div class="info-text">
+                <i class="fas fa-info-circle"></i> These images appear in the "Build Your Routine" section on the homepage.
+            </div>
+
+            <div class="images-grid">
+                {% for image in images %}
+                <div class="image-card">
+                    <img src="{{ image.image_url }}" alt="{{ image.title }}" class="routine-image">
+                    <div class="image-content">
+                        <h3 class="image-title">{{ image.title or 'Untitled' }}</h3>
+                        {% if image.description %}
+                        <p class="image-description">{{ image.description }}</p>
+                        {% endif %}
+                        <span class="image-order">Order: {{ image.order }}</span>
+                        <div class="image-actions">
+                            <button class="btn-edit" onclick='editRoutineImage({{ image.id }}, {{ image.image_url|tojson }}, {{ (image.title or "")|tojson }}, {{ (image.description or "")|tojson }}, {{ image.order or 0 }}, {{ (image.link_url or "")|tojson }})'>
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn-delete" onclick="deleteRoutineImage({{ image.id }})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="routineImageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="routineModalTitle">Add New Image</h2>
+            </div>
+            <form id="routineImageForm">
+                <input type="hidden" id="routineImageId">
+                <div class="form-group">
+                    <label>Image *</label>
+                    <input type="file" id="routineImageFile" accept="image/*" style="margin-bottom: 10px; padding: 10px; border: 2px solid #E8F5E9; border-radius: 10px; width: 100%;">
+                    <button type="button" onclick="uploadRoutineImage()" class="btn-upload">Upload Image</button>
+                    <input type="hidden" id="routineImageUrl" required>
+                    <div id="routineUploadStatus" style="margin-top: 10px; padding: 10px; border-radius: 8px; display: none;"></div>
+                    <div id="routineImagePreview" style="margin-top: 10px;"></div>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="routineTitle">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="routineDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Order</label>
+                    <input type="number" id="routineOrder" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Link (where the image goes when clicked)</label>
+                    <input type="text" id="routineLink" list="routineLinkOptions" placeholder="e.g. /collection/facewash  (leave empty for no link)">
+                    <datalist id="routineLinkOptions">
+                        <option value="{{ url_for('collection', slug='skincare') }}">Shop All</option>
+                        {% for c in nav_main_categories + nav_skin_concerns %}
+                        <option value="{{ url_for('collection', slug=c.slug) }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeRoutineModal()">Cancel</button>
+                    <button type="submit" class="btn-save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script>
+function uploadRoutineImage() {
+    const fileInput = document.getElementById('routineImageFile');
+    const file = fileInput.files[0];
+    const uploadStatus = document.getElementById('routineUploadStatus');
+    
+    if (!file) {
+        uploadStatus.style.display = 'block';
+        uploadStatus.style.background = '#ffebee';
+        uploadStatus.style.color = '#c62828';
+        uploadStatus.textContent = 'Please select an image first';
+        return;
+    }
+    
+    uploadStatus.style.display = 'block';
+    uploadStatus.style.background = '#e3f2fd';
+    uploadStatus.style.color = '#1976d2';
+    uploadStatus.textContent = 'Uploading...';
+    
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    fetch('/api/upload-image', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('routineImageUrl').value = data.image_url;
+            document.getElementById('routineImagePreview').innerHTML = `<img src="${data.image_url}" style="max-width: 100%; max-height: 200px; border-radius: 10px; border: 2px solid #A5D6A7;">`;
+            uploadStatus.style.background = '#e8f5e9';
+            uploadStatus.style.color = '#2e7d32';
+            uploadStatus.textContent = '✓ Image uploaded successfully!';
+        } else {
+            uploadStatus.style.background = '#ffebee';
+            uploadStatus.style.color = '#c62828';
+            uploadStatus.textContent = 'Upload failed: ' + data.message;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        uploadStatus.style.background = '#ffebee';
+        uploadStatus.style.color = '#c62828';
+        uploadStatus.textContent = 'Upload failed. Please try again.';
+    });
+}
+
+function openRoutineModal() {
+    document.getElementById('routineModalTitle').textContent = 'Add New Image';
+    document.getElementById('routineImageForm').reset();
+    document.getElementById('routineImageId').value = '';
+    document.getElementById('routineImageUrl').value = '';
+    document.getElementById('routineImagePreview').innerHTML = '';
+    document.getElementById('routineUploadStatus').style.display = 'none';
+    document.getElementById('routineImageModal').classList.add('active');
+}
+
+function editRoutineImage(id, imageUrl, title, description, order, linkUrl) {
+    document.getElementById('routineLink').value = linkUrl || '';
+    document.getElementById('routineModalTitle').textContent = 'Edit Image';
+    document.getElementById('routineImageId').value = id;
+    document.getElementById('routineImageUrl').value = imageUrl;
+    document.getElementById('routineTitle').value = title;
+    document.getElementById('routineDescription').value = description;
+    document.getElementById('routineOrder').value = order;
+    document.getElementById('routineImagePreview').innerHTML = `<img src="${imageUrl}" style="max-width: 100%; max-height: 200px; border-radius: 10px; border: 2px solid #A5D6A7;">`;
+    document.getElementById('routineUploadStatus').style.display = 'none';
+    document.getElementById('routineImageModal').classList.add('active');
+}
+
+function closeRoutineModal() {
+    document.getElementById('routineImageModal').classList.remove('active');
+}
+
+document.getElementById('routineImageForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const imageUrl = document.getElementById('routineImageUrl').value;
+    if (!imageUrl) {
+        alert('Please upload an image first');
+        return;
+    }
+    
+    const imageId = document.getElementById('routineImageId').value;
+    const data = {
+        image_url: imageUrl,
+        title: document.getElementById('routineTitle').value,
+        description: document.getElementById('routineDescription').value,
+        order: parseInt(document.getElementById('routineOrder').value) || 0,
+        link_url: document.getElementById('routineLink').value
+    };
+    
+    const url = imageId ? `/admin/routine-images/edit/${imageId}` : '/admin/routine-images/add';
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Failed to save image');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to save image');
+    });
+});
+
+function deleteRoutineImage(id) {
+    if (!confirm('Are you sure you want to delete this image?')) return;
+    
+    fetch(`/admin/routine-images/delete/${id}`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Failed to delete image');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to delete image');
+    });
+}
+
+// Close modal when clicking outside
+document.getElementById('routineImageModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeRoutineModal();
+    }
+});
+</script>
+</body>
+</html>

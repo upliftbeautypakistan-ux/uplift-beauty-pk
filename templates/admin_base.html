@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Admin{% endblock %} - {{ site.brand_name|title }} Admin</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <style>
+        .admin-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th, .admin-table td { padding: 12px 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        .admin-table th { color: #2E7D32; font-size: 13px; text-transform: uppercase; }
+        .admin-btn { display: inline-block; background: #B4E6B4; color: #fff; border: none; padding: 10px 20px; border-radius: 20px; text-decoration: none; cursor: pointer; font-weight: bold; }
+        .admin-btn.danger { background: #ef5350; padding: 6px 14px; font-size: 13px; }
+        .admin-muted { color: #888; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>{% block heading %}{% endblock %}</h1>
+                <div class="admin-user">
+                    <div class="admin-user-avatar">{{ current_user.first_name[0] if current_user.first_name else 'A' }}</div>
+                    <span class="admin-user-name">{{ current_user.first_name or 'Admin' }}</span>
+                </div>
+            </div>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

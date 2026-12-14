@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Uplift{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-page {
+        background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 20px;
+    }
+
+    .auth-container {
+        max-width: 480px;
+        width: 100%;
+    }
+
+    .auth-box {
+        background: white;
+        border-radius: 30px;
+        padding: 50px 45px;
+        box-shadow: 0 15px 40px rgba(129, 199, 132, 0.2);
+    }
+
+    .auth-box h1 {
+        color: #81C784;
+        font-size: 36px;
+        text-align: center;
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+
+    .auth-subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 35px;
+        font-size: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 15px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #E8F5E9;
+        border-radius: 15px;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #A5D6A7;
+        box-shadow: 0 0 0 4px rgba(165, 214, 167, 0.1);
+    }
+
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+    .checkbox input {
+        width: auto;
+    }
+
+    .checkbox span {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .forgot-password {
+        color: #81C784;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .forgot-password:hover {
+        color: #66BB6A;
+        text-decoration: underline;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #A5D6A7 0%, #81C784 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s;
+        letter-spacing: 1px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(129, 199, 132, 0.3);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 30px;
+        color: #666;
+        font-size: 15px;
+    }
+
+    .auth-footer a {
+        color: #81C784;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .auth-footer a:hover {
+        color: #66BB6A;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 568px) {
+        .auth-box {
+            padding: 35px 30px;
+        }
+
+        .auth-box h1 {
+            font-size: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1>Sign In</h1>
+            <p class="auth-subtitle">Welcome back! Please login to your account.</p>
+            
+            <form id="loginForm" method="POST">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" id="email" placeholder="your@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="{{ url_for('forgot_password') }}" class="forgot-password">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
+            </form>
+            
+            <p class="auth-footer">
+                Don't have an account? <a href="{{ url_for('register') }}">Create Account</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Signing In...';
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    console.log('Sending login request...', data);
+    
+    fetch({{ url_for("login", next=request.args.get('next')) | tojson }}, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        
+        if (data.success) {
+            showToast('Login successful! Redirecting...', 'success');
+            console.log('Redirecting to:', data.redirect);
+            
+            setTimeout(() => {
+                window.location.href = data.redirect;
+            }, 500);
+        } else {
+            showToast(data.message || 'Login failed', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
+        }
+    })
+    .catch(error => {
+        console.error('Login error:', error);
+        showToast('An error occurred. Please try again.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+    });
+});
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+        color: white;
+        padding: 15px 25px;
+        border-radius: 30px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

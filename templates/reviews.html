@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Reviews - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #90EE90 0%, #B9F6CA 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            box-shadow: 4px 0 15px rgba(144, 238, 144, 0.2);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .admin-logo h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin: 5px 15px;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .admin-menu i {
+            font-size: 18px;
+            width: 25px;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-header h1 {
+            color: #90EE90;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .review-count {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: #90EE90;
+            font-weight: 600;
+        }
+
+        .btn-add {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #B9F6CA 0%, #A5D6A7 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(144, 238, 144, 0.3);
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, #E3F2FD 0%, #F1F8E9 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #90EE90;
+        }
+
+        .info-banner h3 {
+            color: #90EE90;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-banner ul {
+            color: #666;
+            margin-left: 30px;
+            line-height: 1.8;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+        }
+
+        .empty-state i {
+            font-size: 80px;
+            color: #B9F6CA;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h2 {
+            color: #90EE90;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(144, 238, 144, 0.2);
+        }
+
+        .featured-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .review-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #B9F6CA;
+        }
+
+        .review-author-info h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .review-rating {
+            color: #FFD700;
+            font-size: 16px;
+        }
+
+        .review-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 15px;
+            background: #F9F9F9;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid #B9F6CA;
+        }
+
+        .review-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #F1F8F4;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            flex: 1;
+            padding: 10px;
+            background: #B9F6CA;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: #A5D6A7;
+        }
+
+        .btn-delete {
+            flex: 1;
+            padding: 10px;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #ff3333;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #90EE90;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E8F5E9;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #B9F6CA;
+        }
+
+        .rating-selector {
+            display: flex;
+            gap: 10px;
+            font-size: 30px;
+            color: #ddd;
+        }
+
+        .rating-selector .star {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rating-selector .star:hover,
+        .rating-selector .star.active {
+            color: #FFD700;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #F9F9F9;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-save {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #B9F6CA 0%, #A5D6A7 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .upload-hint {
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 968px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <div class="header-top">
+                    <div>
+                        <h1>Customer Reviews</h1>
+                        <p style="color: #999; margin-top: 5px;">Manage customer testimonials and feedback</p>
+                    </div>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div class="review-count">
+                            <i class="fas fa-star"></i> {{ reviews|length }} Reviews
+                        </div>
+                        <button class="btn-add" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i> Add New Review
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-banner">
+                <h3><i class="fas fa-info-circle"></i> Review Management Tips</h3>
+                <ul>
+                    <li><strong>Featured Reviews:</strong> Will appear on the homepage in the "Uplift Journey" section</li>
+                    <li><strong>Images:</strong> Use product images or customer photos for authenticity</li>
+                    <li><strong>Ratings:</strong> All reviews should be between 1-5 stars (★)</li>
+                    <li><strong>Best Practice:</strong> Keep reviews genuine and detailed for better customer trust</li>
+                </ul>
+            </div>
+
+            <div class="reviews-grid">
+                {% if reviews|length == 0 %}
+                <div class="empty-state">
+                    <i class="fas fa-star"></i>
+                    <h2>No Reviews Yet</h2>
+                    <p>Start building trust by adding customer reviews and testimonials.<br>
+                    Featured reviews will be displayed on your homepage.</p>
+                    <button class="btn-add" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> Add Your First Review
+                    </button>
+                </div>
+                {% else %}
+                    {% for review in reviews %}
+                    <div class="review-card">
+                        {% if review.is_featured %}
+                        <div class="featured-badge">
+                            <i class="fas fa-star"></i> Featured
+                        </div>
+                        {% endif %}
+                        <div class="review-header">
+                            <img src="{{ review.image_url or url_for('static', filename='images/logo.png') }}" alt="{{ review.author_name }}" class="review-image">
+                            <div class="review-author-info">
+                                <h3>{{ review.author_name }}</h3>
+                                <div class="review-rating">
+                                    {% for i in range(review.rating) %}★{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="review-text">{{ review.text }}</div>
+                        <div class="review-meta">
+                            <span class="review-date">
+                                <i class="far fa-calendar"></i>
+                                {{ review.created_at.strftime('%B %d, %Y') }}
+                            </span>
+                        </div>
+                        <div class="review-actions">
+                            <button class="btn-edit" onclick='editReview({{ review.id }}, {{ review.author_name|tojson }}, {{ review.rating }}, {{ review.text|tojson }}, {{ review.image_url|tojson }}, {{ review.is_featured|tojson }})'>
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn-delete" onclick="deleteReview({{ review.id }})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Review</h2>
+            </div>
+            <form id="reviewForm">
+                <input type="hidden" id="reviewId">
+                
+                <div class="form-group">
+                    <label>Customer Name *</label>
+                    <input type="text" id="authorName" placeholder="e.g., Sara Ahmed" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Rating *</label>
+                    <div class="rating-selector" id="ratingSelector">
+                        <span class="star" data-rating="1">★</span>
+                        <span class="star" data-rating="2">★</span>
+                        <span class="star" data-rating="3">★</span>
+                        <span class="star" data-rating="4">★</span>
+                        <span class="star active" data-rating="5">★</span>
+                    </div>
+                    <input type="hidden" id="rating" value="5" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Review Text *</label>
+                    <textarea id="reviewText" placeholder="Share what you love about our products..." required></textarea>
+                    <div class="upload-hint">Write a genuine and detailed review (50-200 characters recommended)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Product/Customer Image URL</label>
+                    <input type="url" id="imageUrl" placeholder="https://example.com/image.jpg">
+                    <div class="upload-hint">Add a product image or customer photo for authenticity</div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="isFeatured">
+                        <label for="isFeatured" style="margin: 0;">
+                            <strong>✨ Feature on Homepage</strong><br>
+                            <span style="font-size: 13px; color: #999; font-weight: normal;">
+                                This review will be displayed in the "Uplift Journey" section
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i> Save Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Rating Selector
+        document.querySelectorAll('.rating-selector .star').forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = this.dataset.rating;
+                document.getElementById('rating').value = rating;
+                
+                document.querySelectorAll('.rating-selector .star').forEach(s => {
+                    s.classList.remove('active');
+                });
+                
+                for (let i = 0; i < rating; i++) {
+                    document.querySelectorAll('.rating-selector .star')[i].classList.add('active');
+                }
+            });
+        });
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Review';
+            document.getElementById('reviewForm').reset();
+            document.getElementById('reviewId').value = '';
+            document.getElementById('rating').value = 5;
+            
+            // Reset rating stars
+            document.querySelectorAll('.rating-selector .star').forEach((s, i) => {
+                s.classList.toggle('active', i < 5);
+            });
+            
+            document.getElementById('reviewModal').classList.add('active');
+        }
+
+        function editReview(id, authorName, rating, text, imageUrl, isFeatured) {
+            document.getElementById('modalTitle').textContent = 'Edit Review';
+            document.getElementById('reviewId').value = id;
+            document.getElementById('authorName').value = authorName;
+            document.getElementById('rating').value = rating;
+            document.getElementById('reviewText').value = text;
+            document.getElementById('imageUrl').value = imageUrl || '';
+            document.getElementById('isFeatured').checked = isFeatured;
+            
+            // Set rating stars
+            document.querySelectorAll('.rating-selector .star').forEach((s, i) => {
+                s.classList.toggle('active', i < rating);
+            });
+            
+            document.getElementById('reviewModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('reviewModal').classList.remove('active');
+        }
+
+        document.getElementById('reviewForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reviewId = document.getElementById('reviewId').value;
+            const data = {
+                author_name: document.getElementById('authorName').value,
+                rating: parseInt(document.getElementById('rating').value),
+                text: document.getElementById('reviewText').value,
+                image_url: document.getElementById('imageUrl').value || null,
+                is_featured: document.getElementById('isFeatured').checked
+            };
+            
+            const url = reviewId ? `/admin/reviews/edit/${reviewId}` : '/admin/reviews/add';
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('❌ Failed to save review');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Failed to save review');
+            });
+        });
+
+        function deleteReview(id) {
+            if (!confirm('⚠️ Are you sure you want to delete this review?\n\nThis action cannot be undone.')) return;
+            
+            fetch(`/admin/reviews/delete/${id}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('❌ Failed to delete review');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Failed to delete review');
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('reviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

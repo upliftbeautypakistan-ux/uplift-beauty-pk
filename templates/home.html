@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uplift Skincare Pakistan | Face Wash, Sunscreen, Serums &amp; More</title>
+    {%- with seo_title='Uplift Skincare Pakistan | Face Wash, Sunscreen, Serums & More', seo_description=None, seo_image=(hero_slides[0].image_url if hero_slides and hero_slides[0].image_url else None), seo_type='website' %}
+    {% include '_seo.html' %}
+    {%- endwith %}
+    <script type="application/ld+json">
+    {{ {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Uplift",
+        "url": canonical_url(),
+        "logo": (settings.get('logo_url') or default_share_image)|absolute_url
+    }|tojson }}
+    </script>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo.png') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            color: #333;
+            background-color: #fff;
+            overflow-x: hidden;
+        }
+        /* Hero Banner with 4 Sliding Images */
+        /* Hero Banner - FIXED SLIDER ISSUE */
+        .hero-banner {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-slider-container {
+            display: flex;
+            height: 100%;
+            transition: transform 0.8s ease-in-out;
+        }
+
+        .hero-slide {
+            min-width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .hero-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hero-dot.active {
+            background: white;
+            width: 30px;
+            border-radius: 6px;
+        }
+        /* Uplift GIF Section */
+        .uplift-gif-section {
+            width: 100%;
+            overflow: hidden;
+            background: white;
+            margin-top: 50px; /* adjust as needed */
+        }
+
+
+
+        .uplift-gif-section img {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: hue-rotate(120deg) saturate(120%);
+        }
+
+
+
+
+
+
+
+        /* Build Your Routine Carousel */
+        .routine-section {
+            padding: 70px 20px;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 42px;
+            color: #B4E6B4;
+            margin-bottom: 50px;
+            font-weight: bold;
+        }
+
+        .carousel-wrapper {
+            max-width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .carousel-track {
+            display: flex;
+            animation: scrollCarousel 20s linear infinite;
+            width: max-content;
+        }
+        .carousel-track > .carousel-card { margin-right: 25px; }
+        .carousel-wrapper:hover .carousel-track { animation-play-state: paused; }
+
+        .carousel-card {
+            flex-shrink: 0;
+            width: 400px;
+            height: 500px;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(180, 230, 180, 0.3);
+            transition: all 0.3s;
+        }
+
+        .carousel-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(180, 230, 180, 0.5);
+        }
+
+        .carousel-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes scrollCarousel {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Self Care Simplified Banner */
+        .self-care-banner {
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            padding: 20px 20px;
+            text-align: center;
+        }
+
+        .self-care-title {
+            font-size: 52px;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* Our Best Sellers */
+        .best-sellers {
+            padding: 70px 20px;
+            background: white;
+        }
+
+        .products-masonry {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(180, 230, 180, 0.2);
+            transition: all 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(180, 230, 180, 0.4);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-name {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .product-price {
+            font-size: 22px;
+            color: #B4E6B4;
+            margin-bottom: 18px;
+            font-weight: bold;
+        }
+
+        .compare-price {
+            font-size: 18px;
+            color: #999;
+            text-decoration: line-through;
+            margin-right: 10px;
+        }
+
+        .add-cart-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .add-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(180, 230, 180, 0.4);
+        }
+
+        /* Shop Now Card */
+        .shop-now-card {
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            cursor: pointer;
+        }
+
+        .rotating-logo {
+            font-size: 80px;
+            color: white;
+            margin-bottom: 20px;
+            animation: rotate 10s linear infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .shop-now-text {
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .shop-arrow {
+            font-size: 40px;
+            color: white;
+        }
+
+        /* Bundles Section */
+        .bundles-section {
+            background: white;
+            padding-bottom: 70px;
+        }
+
+        .bundles-header-pink {
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .bundles-title {
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .bundles-header-white {
+            background: white;
+            padding: 30px 20px 50px;
+            text-align: center;
+        }
+
+        .bundles-subtitle {
+            font-size: 24px;
+            color: #B4E6B4;
+            font-weight: bold;
+        }
+
+        .bundles-products-container {
+            padding: 0 20px;
+        }
+
+        .bundle-rating {
+            color: gold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        /* Large Feature Image */
+        .feature-image-section {
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+        }
+
+        .feature-image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Uplift Journey */
+        .journey-section {
+            padding: 70px 20px;
+            background: white;
+        }
+
+        /* Client Reviews Section */
+        .client-reviews-section {
+            max-width: 100%;
+            margin: 50px auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .review-nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(180, 230, 180, 0.9);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .review-nav-arrow:hover {
+            background: #B4E6B4;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .review-nav-left {
+            left: 20px;
+        }
+
+        .review-nav-right {
+            right: 20px;
+        }
+
+        .review-cards-container {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .review-cards-track > .client-review-card { margin-right: 25px; }
+        .review-cards-track {
+            display: flex;
+            animation: scrollReviews 30s linear infinite;
+            width: max-content;
+        }
+
+        .review-cards-track:hover {
+            animation-play-state: paused;
+        }
+
+        .client-review-card {
+            background: linear-gradient(135deg, #A5D6A7 0%, #81C784 100%);
+            border-radius: 25px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(129, 199, 132, 0.3);
+            transition: all 0.3s;
+            text-align: center;
+            min-width: 380px;
+            max-width: 380px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .client-review-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(129, 199, 132, 0.5);
+        }
+
+        .quote-top {
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            font-size: 60px;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: Georgia, serif;
+            line-height: 0.5;
+        }
+
+        .quote-bottom {
+            position: absolute;
+            bottom: 100px;
+            right: 25px;
+            font-size: 60px;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: Georgia, serif;
+            line-height: 0.5;
+        }
+
+        .review-product-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin: 20px auto 25px;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .review-author {
+            color: white !important;
+            font-weight: bold;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .review-rating {
+            color: gold !important;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .review-text {
+            color: white !important;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .recommended-btn {
+            background: white;
+            color: #81C784;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .recommended-btn:hover {
+            background: #81C784;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        @keyframes scrollReviews {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Feature Icons */
+        .feature-icons-section {
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #F1F8F4 0%, #E8F5E9 100%);
+        }
+
+        .icons-container {
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-icon-wrapper {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .feature-icon-img {
+            max-width: 120px;
+            height: auto;
+            transition: transform 0.3s;
+        }
+
+        .feature-icon-img:hover {
+            transform: scale(1.1);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 9999;
+            animation: slideInRight 0.3s ease;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-banner {
+                height: 350px;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            .products-masonry {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+
+            .self-care-title {
+                font-size: 36px;
+            }
+
+            .bundles-title {
+                font-size: 32px;
+            }
+
+            .review-nav-arrow {
+                display: none;
+            }
+
+            .carousel-card {
+                width: 300px;
+                height: 400px;
+            }
+        }
+    
+        /* Clickable routine steps */
+        .carousel-card { position: relative; display: block; }
+        .routine-label { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(255,255,255,0.92);
+            color: #2E7D32; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 14px; white-space: nowrap; }
+        .routine-link .routine-label::after { content: ' \2192'; }
+
+        /* Hero text over the photo */
+        .hero-slide { position: relative; }
+        .hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 45%, rgba(0,0,0,0) 70%); pointer-events: none; }
+        .hero-caption { position: absolute; left: 7%; top: 50%; transform: translateY(-50%); z-index: 2; color: #fff; max-width: 460px; }
+        .hero-caption h2 { font-size: 46px; line-height: 1.1; margin: 0 0 12px; text-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+        .hero-caption p { font-size: 18px; margin: 0 0 22px; text-shadow: 0 1px 8px rgba(0,0,0,0.35); }
+        .hero-caption a { display: inline-block; background: #fff; color: #2E7D32; padding: 13px 30px; border-radius: 30px; font-weight: bold; text-decoration: none; box-shadow: 0 5px 18px rgba(0,0,0,0.15); }
+        .hero-caption a:hover { background: #E8F5E9; }
+        @media (max-width: 768px) {
+            .hero-caption { left: 6%; right: 6%; }
+            .hero-caption h2 { font-size: 28px; }
+            .hero-caption p { font-size: 15px; margin-bottom: 14px; }
+            .hero-caption a { padding: 10px 22px; font-size: 14px; }
+        }
+
+        /* "Shop All" card at the end of Best Sellers */
+        .shop-all-card { position: relative; display: flex; align-items: flex-end; min-height: 420px; border-radius: 20px; overflow: hidden;
+            background-size: cover; background-position: center; text-decoration: none; color: #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s; }
+        .shop-all-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(46,125,50,0.05) 20%, rgba(27,94,32,0.85) 100%); }
+        .shop-all-card:hover { transform: translateY(-5px); }
+        .shop-all-inner { position: relative; padding: 28px; display: flex; flex-direction: column; gap: 6px; }
+        .shop-all-kicker { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.9; }
+        .shop-all-title { font-size: 28px; font-weight: bold; line-height: 1.15; }
+        .shop-all-count { font-size: 14px; opacity: 0.9; }
+        .shop-all-btn { margin-top: 12px; align-self: flex-start; background: #fff; color: #2E7D32; padding: 11px 24px; border-radius: 25px; font-weight: bold; font-size: 15px; }
+        @media (max-width: 768px) { .shop-all-card { min-height: 320px; } }
+</style>
+</head>
+<body>
+    {% from '_product_macros.html' import badges, buy_button, wish_button with context %}
+    {% set compact_header = False %}
+    {% include '_site_header.html' %}
+
+    <!-- Hero Banner with Sliding Images from Database -->
+    {% if hero_slides %}
+    <div class="hero-banner">
+        <div class="hero-slider-container">
+            {% for slide in hero_slides %}
+            <div class="hero-slide">
+                <img src="{{ slide.image_url }}" alt="{{ slide.title or site.brand_name }}"{% if not loop.first %} loading="lazy"{% endif %}>
+                {% if slide.title %}
+                <div class="hero-caption">
+                    <h2>{{ slide.title }}</h2>
+                    {% if slide.subtitle %}<p>{{ slide.subtitle }}</p>{% endif %}
+                    <a href="{{ url_for('collection', slug='skincare') }}">Shop Now &rarr;</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% if hero_slides|length > 1 %}
+        <div class="hero-dots">
+            {% for slide in hero_slides %}
+            <div class="hero-dot {% if loop.first %}active{% endif %}"></div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <!-- No slides yet: simple branded welcome banner -->
+    <div class="hero-banner" style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); display:flex; align-items:center; justify-content:center; text-align:center; padding: 20px;">
+        <div>
+            <h1 style="color:#2E7D32; font-size: 42px; margin-bottom: 14px;">Skincare for Everyday Confidence</h1>
+            <p style="color:#555; font-size: 18px; margin-bottom: 26px;">Gentle, effective formulas. Cash on delivery across Pakistan.</p>
+            <a href="{{ url_for('collection', slug='skincare') }}" style="background:#B4E6B4;color:#fff;padding:14px 36px;border-radius:30px;text-decoration:none;font-weight:bold;">Shop Now</a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if content.content_uplift_gif_url|good_url %}
+    <div class="uplift-gif-section">
+        <img src="{{ content.content_uplift_gif_url|good_url }}" alt="{{ site.brand_name }}" loading="lazy">
+    </div>
+    {% endif %}
+
+    {% if routine_images %}
+    <div class="routine-section">
+        <h2 class="section-title">{{ content.sections_routine_title or 'Build Your Routine' }}</h2>
+        <div class="carousel-wrapper">
+            {# One "half" holds at least 8 cards (wider than any screen); the track shows two identical halves
+               and slides by exactly one half, so the loop never shows an empty gap. #}
+            {% set reps = ((8 / routine_images|length)|round(0, 'ceil'))|int %}
+            {% set half = routine_images * reps %}
+            <div class="carousel-track" style="animation-duration: {{ half|length * 5 }}s;">
+                {% for copy in range(2) %}
+                {% for image in half %}
+                {% set dup = copy > 0 or loop.index0 >= routine_images|length %}
+                {% if image.link_url %}<a href="{{ image.link_url }}" class="carousel-card routine-link" aria-label="{{ image.title or 'Shop this step' }}"{% if dup %} aria-hidden="true" tabindex="-1"{% endif %}>{% else %}<div class="carousel-card"{% if dup %} aria-hidden="true"{% endif %}>{% endif %}
+                    <img src="{{ image.image_url }}" alt="{{ image.title or 'Skincare routine' }}" loading="lazy">
+                    {% if image.title %}<span class="routine-label">{{ image.title }}</span>{% endif %}
+                {% if image.link_url %}</a>{% else %}</div>{% endif %}
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Self Care Simplified Banner -->
+    <div class="self-care-banner">
+        <h2 class="self-care-title">{{ content.sections_selfcare_title or 'Self Care, Simplified' }}</h2>
+    </div>
+
+    <!-- Our Best Sellers (Featured Products from Database) -->
+    {# Featured first, then best sellers, then newest; no duplicates; 5 cards + the "Shop All" card = two full rows #}
+    {% set showcase = [] %}
+    {% for p in featured_products + bestsellers + new_arrivals %}{% if p not in showcase and showcase|length < 5 %}{% set _ = showcase.append(p) %}{% endif %}{% endfor %}
+    <div class="best-sellers">
+        <h2 class="section-title">{{ content.sections_bestsellers_title or 'Our Best Sellers' }}</h2>
+        {% if showcase %}
+        <div class="products-masonry">
+            {% for product in showcase %}
+            <div class="product-card">
+                <div class="ul-card-media">
+                    <a href="{{ url_for('product_detail', slug=product.slug) }}" style="text-decoration: none;">
+                        <img src="{{ product.image_url or url_for('static', filename='images/logo.png') }}" alt="{{ product.name }}" loading="lazy">
+                    </a>
+                    {{ badges(product) }}
+                    {{ wish_button(product) }}
+                </div>
+                <div class="product-info">
+                    <div class="product-name">
+                        <a href="{{ url_for('product_detail', slug=product.slug) }}" style="color: #333; text-decoration: none; transition: color 0.3s;">{{ product.name }}</a>
+                    </div>
+                    <div class="product-price">
+                        {% if product.discount_percent %}
+                        <span class="compare-price">Rs.{{ "{:,.0f}".format(product.compare_price) }}</span>
+                        {% endif %}
+                        Rs.{{ "{:,.0f}".format(product.price) }}
+                    </div>
+                    <div class="ul-card-actions">
+                        {{ buy_button(product) }}
+                        <a href="{{ url_for('product_detail', slug=product.slug) }}" class="ul-card-link">View details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <a href="{{ url_for('collection', slug='skincare') }}" class="shop-all-card"
+               style="background-image: url('{{ content.content_shopall_image_url|good_url or 'https://images.unsplash.com/photo-1586220742613-b731f66f7743?w=700&h=900&q=80&auto=format&fit=crop' }}');">
+                <span class="shop-all-inner">
+                    <span class="shop-all-kicker">Explore the full range</span>
+                    <span class="shop-all-title">Shop All Products</span>
+                    {% if total_products %}<span class="shop-all-count">{{ total_products }} products</span>{% endif %}
+                    <span class="shop-all-btn">Shop Now &rarr;</span>
+                </span>
+            </a>
+        </div>
+        {% else %}
+        <div class="ul-empty">
+            <i class="fas fa-seedling"></i>
+            <h3>New products are on the way</h3>
+            <p>We're getting our shelves ready. Message us on WhatsApp to order or ask about our products.</p>
+            <a href="{{ site.whatsapp_chat_url }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bundles Section -->
+    {% if bundle_images %}
+    <div class="bundles-section">
+        <div class="bundles-header-pink">
+            <h2 class="bundles-title">{{ content.sections_bundles_title or 'BUNDLES' }}</h2>
+        </div>
+        <div class="bundles-header-white">
+            <p class="bundles-subtitle">{{ content.sections_bundles_subtitle or 'Get More, Pay Less' }}</p>
+        </div>
+        <div class="bundles-products-container">
+            <div class="products-masonry">
+                {% for image in bundle_images %}
+                <div class="product-card">
+                    <img src="{{ image.image_url }}" alt="{{ image.title or 'Bundle' }}" loading="lazy">
+                    <div class="product-info">
+                        <div class="product-name">{{ image.title or 'Special Bundle' }}</div>
+                        {% if image.description %}
+                        <p style="color: #666; font-size: 14px; margin-bottom: 15px;">{{ image.description }}</p>
+                        {% endif %}
+                        {% if image.price %}
+                        <div class="product-price" style="margin-bottom: 15px;">
+                            <span style="color: #2E7D32; font-size: 22px; font-weight: bold;">PKR {{ "{:,.0f}".format(image.price) }}</span>
+                            {% if image.compare_price and image.compare_price > image.price %}
+                            <br>
+                            <span style="color: #999; text-decoration: line-through; font-size: 16px; margin-right: 8px;">PKR {{ "{:,.0f}".format(image.compare_price) }}</span>
+                            <span style="background: linear-gradient(135deg, #A5D6A7 0%, #81C784 100%); color: white; padding: 3px 10px; border-radius: 15px; font-size: 12px; display: inline-block; margin-top: 5px;">
+                                {{ discount_label(image.price, image.compare_price) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        <a class="add-cart-btn" href="{{ url_for('collection', slug='bundles') }}" style="text-decoration:none;display:block;text-align:center;">View Bundles</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Large Feature Image -->
+    <div class="feature-image-section">
+        <img src="{{ content.content_feature_image_url|good_url or url_for('static', filename='images/demo/bundle-trio.jpg') }}" alt="{{ site.brand_name }} skincare" loading="lazy">
+    </div>
+
+    <!-- Uplift Journey: customer testimonials managed in Admin > Home Testimonials -->
+    {% if reviews %}
+    <div class="journey-section">
+        <h2 class="section-title">{{ content.sections_journey_title or 'Uplift Journey' }}</h2>
+        <div class="client-reviews-section">
+            <div class="review-nav-arrow review-nav-left">‹</div>
+            <div class="review-nav-arrow review-nav-right">›</div>
+            <div class="review-cards-container">
+                {% set rreps = ((6 / reviews|length)|round(0, 'ceil'))|int %}
+                {% set rhalf = reviews * rreps %}
+                <div class="review-cards-track" style="animation-duration: {{ rhalf|length * 7 }}s;">
+                    {% for copy in range(2) %}
+                    {% for review in rhalf %}
+                    <div class="client-review-card">
+                        <div class="quote-top">"</div>
+                        {% if review.image_url %}
+                        <img src="{{ review.image_url }}" alt="{{ review.author_name }}" class="review-product-image" loading="lazy">
+                        {% endif %}
+                        <div class="review-author">{{ review.author_name }}</div>
+                        <div class="review-rating">{% for i in range(review.rating or 0) %}★ {% endfor %}</div>
+                        <p class="review-text">{{ review.text }}</p>
+                        <div class="quote-bottom">"</div>
+                        <button class="recommended-btn">RECOMMENDED</button>
+                    </div>
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif current_user.is_authenticated and current_user.is_admin %}
+    <div class="journey-section">
+        <div class="ul-empty">
+            <i class="fas fa-star"></i>
+            <h3>Customer testimonials appear here</h3>
+            <p>Only you (admin) can see this message. Add testimonials and they will show on the home page.</p>
+            <a href="{{ url_for('admin_reviews') }}">Add Testimonials</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Feature Icons -->
+    {% set default_badges = [
+        ('icons_icon1', 'images/badges/dermatologically-tested.png', 'Dermatologically Tested'),
+        ('icons_icon2', 'images/badges/clinically-proven.png', 'Clinically Proven'),
+        ('icons_icon3', 'images/badges/cruelty-free.png', 'Cruelty Free'),
+        ('icons_icon4', 'images/badges/paraben-free.jpg', 'Paraben Free'),
+    ] %}
+    <div class="feature-icons-section">
+        <div class="icons-container">
+            {% for key, fallback, label in default_badges %}
+            <div class="feature-icon-wrapper">
+                <img src="{{ content[key ~ '_url']|good_url or url_for('static', filename=fallback) }}" alt="{{ content[key ~ '_alt'] or label }}" class="feature-icon-img" loading="lazy">
+            </div>
+            {% endfor %}
+            {% if content.icons_icon5_url|good_url %}
+            <div class="feature-icon-wrapper">
+                <img src="{{ content.icons_icon5_url|good_url }}" alt="{{ content.icons_icon5_alt or 'Premium Quality' }}" class="feature-icon-img" loading="lazy">
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% include '_site_footer.html' %}
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+    // Hero Slider - FIXED
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-dot');
+    const sliderContainer = document.querySelector('.hero-slider-container');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+        if (totalSlides === 0) return;
+
+        currentSlide = index % totalSlides;
+        if (currentSlide < 0) currentSlide = totalSlides - 1;
+
+        sliderContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
+        
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentSlide);
+        });
+    }
+
+    function nextSlide() {
+        showSlide(currentSlide + 1);
+    }
+
+    // Auto-advance slides every 5 seconds
+    if (totalSlides > 0) {
+        setInterval(nextSlide, 5000);
+    }
+
+    // Manual navigation
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => showSlide(index));
+    });
+
+    // Review Navigation Arrows
+    const reviewTrack = document.querySelector('.review-cards-track');
+    const leftArrow = document.querySelector('.review-nav-left');
+    const rightArrow = document.querySelector('.review-nav-right');
+
+    if (leftArrow && rightArrow && reviewTrack) {
+        leftArrow.addEventListener('click', () => {
+            reviewTrack.style.animationPlayState = 'paused';
+            reviewTrack.scrollLeft -= 405;
+        });
+
+        rightArrow.addEventListener('click', () => {
+            reviewTrack.style.animationPlayState = 'paused';
+            reviewTrack.scrollLeft += 405;
+        });
+    }
+
+    // Toast Notification
+    function showToast(message, type) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast show';
+        if (type === 'error') {
+            toast.classList.add('error');
+        }
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Wishlist Functionality
+    function toggleWishlist(productId, buttonElement) {
+        {% if current_user.is_authenticated %}
+        const icon = buttonElement.querySelector('i');
+        const isFilled = icon.classList.contains('fas');
+
+        if (isFilled) {
+            // Remove from wishlist
+            fetch('/api/wishlist/remove', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ product_id: productId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    showToast('Removed from wishlist', 'info');
+                    updateWishlistCount(data.wishlist_count);
+                }
+            });
+        } else {
+            // Add to wishlist
+            fetch('/api/wishlist/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ product_id: productId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    showToast('Added to wishlist!', 'success');
+                    updateWishlistCount(data.wishlist_count);
+                }
+            });
+        }
+        {% else %}
+        showToast('Please login to add items to wishlist', 'error');
+        setTimeout(() => {
+            window.location.href = '{{ url_for("login") }}';
+        }, 1500);
+        {% endif %}
+    }
+
+    function updateWishlistCount(count) {
+        document.querySelectorAll('#wishlistCount').forEach(badge => {
+            badge.textContent = count;
+        });
+    }
+
+    // Check wishlist status on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if current_user.is_authenticated %}
+        document.querySelectorAll('.wishlist-btn').forEach(btn => {
+            const productId = btn.dataset.productId;
+            fetch(`/api/wishlist/check/${productId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.in_wishlist) {
+                    const icon = btn.querySelector('i');
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                }
+            });
+        });
+        {% endif %}
+    });
+</script>
+    {% include '_site_scripts.html' %}
+</body>
+</html>

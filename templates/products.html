@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #81C784 0%, #A5D6A7 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            box-shadow: 4px 0 15px rgba(129, 199, 132, 0.2);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .admin-logo h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin: 5px 15px;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .admin-menu i {
+            font-size: 18px;
+            width: 25px;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(129, 199, 132, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            color: #81C784;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .btn-add {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #A5D6A7 0%, #81C784 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .btn-images:hover {
+            background: #F57C00 !important;
+            transform: translateY(-2px);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(129, 199, 132, 0.3);
+        }
+
+        .products-table {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(129, 199, 132, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+        }
+
+        th {
+            padding: 18px;
+            text-align: left;
+            color: #81C784;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 18px;
+            border-bottom: 1px solid #E8F5E9;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #F1F8E9;
+        }
+
+        .product-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #A5D6A7;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-featured {
+            background: #E8F5E9;
+            color: #81C784;
+        }
+
+        .badge-bestseller {
+            background: #A5D6A7;
+            color: white;
+        }
+
+        .badge-active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .badge-inactive {
+            background: #f44336;
+            color: white;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            padding: 8px 15px;
+            background: #A5D6A7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: #81C784;
+        }
+
+        .btn-delete {
+            padding: 8px 15px;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #ff3333;
+        }
+
+        @media (max-width: 968px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .products-table {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Manage Products</h1>
+                <a href="{{ url_for('admin_add_product') }}" class="btn-add">
+                    <i class="fas fa-plus"></i> Add New Product
+                </a>
+            </div>
+
+            <div class="products-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-img">
+                            </td>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                {% if product.is_featured %}
+                                <span class="badge badge-featured">Featured</span>
+                                {% endif %}
+                                {% if product.is_bestseller %}
+                                <span class="badge badge-bestseller">Bestseller</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>PKR {{ product.price|int }}</strong>
+                                {% if product.compare_price %}
+                                <br><small style="text-decoration: line-through; color: #999;">PKR {{ product.compare_price|int }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.stock_quantity }}</td>
+                            <td>
+                                {% if product.is_active %}
+                                <span class="badge badge-active">Active</span>
+                                {% else %}
+                                <span class="badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="{{ url_for('admin_product_images', product_id=product.id) }}" 
+                                    class="btn-images" 
+                                    title="Manage Product Images"
+                                    style="padding: 8px 15px; background: #FF9800; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; transition: all 0.3s; display: inline-block;">
+                                        <i class="fas fa-images"></i> Images
+                                    </a>
+                                    
+                                    <a href="{{ url_for('admin_edit_product', id=product.id) }}" class="btn-edit">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    
+                                    <button class="btn-delete" onclick="deleteProduct({{ product.id }})">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            fetch(`/admin/products/delete/${id}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || 'Product deleted');
+                    location.reload();
+                } else {
+                    alert(data.message || 'Failed to delete product');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to delete product');
+            });
+        }
+    </script>
+</body>
+</html>

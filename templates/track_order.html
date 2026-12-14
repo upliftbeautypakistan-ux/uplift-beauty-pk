@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Track Your Order - Uplift Skincare Pakistan{% endblock %}
+{% block meta_description %}Check the status of your Uplift order with your order number and phone number.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .track-page { padding: 50px 20px 70px; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%); min-height: 70vh; }
+    .track-box { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 36px; box-shadow: 0 10px 30px rgba(169, 223, 191, 0.2); }
+    .track-box h1 { color: #2E7D32; text-align: center; margin: 0 0 8px; font-size: 32px; }
+    .track-box .lead { text-align: center; color: #777; margin: 0 0 26px; }
+    .track-form label { display: block; font-weight: bold; color: #444; margin: 0 0 6px; font-size: 14px; }
+    .track-form input { width: 100%; padding: 13px 16px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 15px; margin-bottom: 16px; box-sizing: border-box; }
+    .track-form input:focus { border-color: #B4E6B4; outline: none; }
+    .track-form button { width: 100%; padding: 14px; background: #B4E6B4; color: #fff; border: none; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .track-form button:hover { background: #8fd18f; }
+    .track-error { background: #ffebee; color: #c62828; padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; }
+    .track-result { margin-top: 28px; border-top: 2px dashed #e0e0e0; padding-top: 24px; }
+    .track-status { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; background: #E8F5E9; color: #2E7D32; }
+    .track-status.cancelled { background: #ffebee; color: #c62828; }
+    .track-steps { display: flex; justify-content: space-between; margin: 26px 0 8px; position: relative; }
+    .track-steps::before { content: ''; position: absolute; top: 15px; left: 8%; right: 8%; height: 4px; background: #eee; }
+    .track-step { position: relative; text-align: center; flex: 1; font-size: 12px; color: #999; }
+    .track-step span { display: flex; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: #eee; color: #fff; align-items: center; justify-content: center; position: relative; }
+    .track-step.done { color: #2E7D32; font-weight: bold; }
+    .track-step.done span { background: #66BB6A; }
+    .track-items { margin: 20px 0 0; padding: 0; list-style: none; }
+    .track-items li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f2f2f2; font-size: 14px; color: #555; }
+    .track-total { display: flex; justify-content: space-between; font-weight: bold; padding-top: 12px; color: #333; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="track-page">
+    <div class="track-box">
+        <h1><i class="fas fa-truck"></i> Track Your Order</h1>
+        <p class="lead">Enter the order number from your confirmation and the phone number you used at checkout.</p>
+
+        {% if error %}<div class="track-error">{{ error }}</div>{% endif %}
+
+        <form class="track-form" method="POST" action="{{ url_for('track_order') }}">
+            <label for="order_number">Order Number</label>
+            <input type="text" id="order_number" name="order_number" placeholder="e.g. UPL20260101123045AB12" value="{{ order_number }}" required>
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" placeholder="03XX XXXXXXX" value="{{ phone }}" required>
+            <button type="submit">Track Order</button>
+        </form>
+
+        {% if order %}
+        {% set label, message = status_labels.get(order.status, (order.status|title, '')) %}
+        <div class="track-result">
+            <p style="margin:0 0 6px;color:#777;">Order <strong style="color:#333;">{{ order.order_number }}</strong> &middot; placed {{ order.created_at.strftime('%d %b %Y') }}</p>
+            <span class="track-status{% if order.status == 'cancelled' %} cancelled{% endif %}">{{ label }}</span>
+            <p style="color:#555;margin:12px 0 0;">{{ message }}</p>
+
+            {% if order.status != 'cancelled' %}
+            {% set steps = ['pending', 'processing', 'shipped', 'delivered'] %}
+            {% set current = steps.index(order.status) if order.status in steps else 0 %}
+            <div class="track-steps">
+                {% for step in steps %}
+                <div class="track-step{% if loop.index0 <= current %} done{% endif %}">
+                    <span><i class="fas fa-{{ ['receipt', 'box', 'shipping-fast', 'home'][loop.index0] }}"></i></span>
+                    {{ status_labels[step][0] }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <ul class="track-items">
+                {% for item in order.order_items %}
+                <li><span>{{ item.product.name if item.product else 'Product no longer available' }} &times; {{ item.quantity }}</span><span>PKR {{ '{:,.0f}'.format(item.total) }}</span></li>
+                {% endfor %}
+            </ul>
+            <div class="track-total"><span>Total (incl. shipping)</span><span>PKR {{ '{:,.0f}'.format(order.total_amount) }}</span></div>
+            <p style="color:#777;font-size:14px;margin-top:20px;">Questions about this order? <a href="{{ site.whatsapp_url }}?text={{ ('Hi, I have a question about my order ' ~ order.order_number)|urlencode }}" target="_blank" rel="noopener" style="color:#2E7D32;font-weight:bold;">Message us on WhatsApp</a></p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

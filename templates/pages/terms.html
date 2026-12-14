@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Service - Uplift Skincare Pakistan{% endblock %}
+{% block meta_description %}Terms of service for shopping at Uplift: orders, cash on delivery, pricing, shipping, returns and product use.{% endblock %}
+
+{% block content %}
+<section style="padding: 60px 20px; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%); min-height: 100vh;">
+    <div class="container" style="max-width: 900px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #A9DFBF; font-size: 42px; margin-bottom: 30px;">Terms of Service</h1>
+
+        <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(169, 223, 191, 0.15); color: #666; line-height: 1.8;">
+            <p style="margin-bottom: 25px;">By placing an order on this website you agree to the terms below. Please read them carefully.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">1. Orders</h2>
+            <p style="margin-bottom: 25px;">All orders are subject to availability and confirmation. We may contact you by phone or WhatsApp to confirm your order before dispatch. We may cancel an order if a product is out of stock, the details provided are incomplete, or we cannot reach you to confirm it.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">2. Prices &amp; Payment</h2>
+            <p style="margin-bottom: 25px;">Prices are shown in Pakistani Rupees (PKR) and may change without notice; the price shown when you place your order is the price you pay. Payment is Cash on Delivery (COD) unless stated otherwise.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">3. Shipping</h2>
+            <p style="margin-bottom: 25px;">Delivery times and charges are explained in our <a href="{{ url_for('shipping') }}" style="color:#2E7D32;">Shipping Policy</a>. Delivery times are estimates and may vary due to courier delays.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">4. Returns &amp; Refunds</h2>
+            <p style="margin-bottom: 25px;">Returns are accepted within {{ site.return_days }} days of delivery as described in our <a href="{{ url_for('returns') }}" style="color:#2E7D32;">Return &amp; Refund Policy</a>.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">5. Product Use</h2>
+            <p style="margin-bottom: 25px;">Our products are for external cosmetic use only. Always read the label and do a patch test before first use. Stop using a product and consult a doctor if irritation occurs. Product information on this website is not medical advice.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">6. Reviews</h2>
+            <p style="margin-bottom: 25px;">Reviews you submit should be honest and about your own experience. We may moderate, decline or remove reviews that are offensive, spam or unrelated to the product.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">7. Privacy</h2>
+            <p style="margin-bottom: 25px;">We use your name, phone number, address and email only to process and deliver your orders, contact you about them and, if you subscribe, send you our newsletter. We do not sell your personal information. See our <a href="{{ url_for('privacy_policy') }}" style="color:#2E7D32;">Privacy Policy</a> for details.</p>
+
+            <h2 style="color: #A9DFBF; font-size: 24px; margin-bottom: 12px;">8. Contact</h2>
+            <p>Questions about these terms? Email <a href="mailto:{{ site.email }}" style="color:#2E7D32;">{{ site.email }}</a> or message us on <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" style="color:#2E7D32;">WhatsApp</a>.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

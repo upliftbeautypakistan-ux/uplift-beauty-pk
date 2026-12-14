@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - Uplift Skincare Pakistan{% endblock %}
+{% block meta_description %}Get in touch with Uplift for orders, product questions and support via WhatsApp, email or phone.{% endblock %}
+
+{% block content %}
+<section style="padding: 60px 20px; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%); min-height: 100vh;">
+    <div class="container" style="max-width: 900px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #A9DFBF; font-size: 42px; margin-bottom: 30px;">Contact Us</h1>
+        
+        <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(169, 223, 191, 0.15);">
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-bottom: 20px;">Get In Touch</h2>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 30px;">
+                Have a question or need help with your order? We're here to help! Reach out to us through any of the following channels:
+            </p>
+            
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #A9DFBF; font-size: 20px; margin-bottom: 15px;">
+                    <i class="fas fa-phone" style="margin-right: 10px;"></i>Phone
+                </h3>
+                <p style="color: #666; font-size: 18px;">{% if site.phone_href %}<a href="{{ site.phone_href }}" style="color:#666;">{{ site.phone }}</a>{% else %}{{ site.phone }}{% endif %}</p>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #A9DFBF; font-size: 20px; margin-bottom: 15px;">
+                    <i class="fas fa-envelope" style="margin-right: 10px;"></i>Email
+                </h3>
+                <p style="color: #666; font-size: 18px;"><a href="mailto:{{ site.email }}" style="color:#666;">{{ site.email }}</a></p>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #A9DFBF; font-size: 20px; margin-bottom: 15px;">
+                    <i class="fab fa-whatsapp" style="margin-right: 10px;"></i>WhatsApp
+                </h3>
+                <p style="color: #666; font-size: 18px;"><a href="{{ site.whatsapp_chat_url }}" target="_blank" rel="noopener" style="color:#2E7D32;font-weight:bold;">Chat with us on WhatsApp</a></p>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #A9DFBF; font-size: 20px; margin-bottom: 15px;">
+                    <i class="fas fa-map-marker-alt" style="margin-right: 10px;"></i>Address
+                </h3>
+                <p style="color: #666; font-size: 18px;">{{ site.address }}</p>
+            </div>
+            
+            <div style="margin-top: 40px;">
+                <h3 style="color: #A9DFBF; font-size: 20px; margin-bottom: 15px;">Business Hours</h3>
+                <p style="color: #666; font-size: 16px; line-height: 1.8;">
+                    Monday - Saturday: 9:00 AM - 9:00 PM<br>
+                    Sunday: 10:00 AM - 6:00 PM
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

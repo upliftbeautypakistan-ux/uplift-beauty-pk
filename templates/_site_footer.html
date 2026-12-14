@@ -1,0 +1,66 @@
+{# Shared newsletter + footer + floating WhatsApp button (same on every page) #}
+<section class="ul-newsletter">
+    <h2>{{ content.newsletter_title or 'Get Latest Stories' }}</h2>
+    <p>{{ content.newsletter_subtitle or 'Know about Uplift promotions and brand news with your subscription' }}</p>
+    <form class="ul-newsletter-form" id="ulNewsletterForm">
+        <input type="email" name="email" placeholder="Enter your email address" aria-label="Email address" required maxlength="150">
+        <button type="submit">Subscribe</button>
+    </form>
+    <div class="ul-newsletter-msg" id="ulNewsletterMsg" role="status"></div>
+</section>
+
+<footer class="ul-footer">
+    <div class="ul-footer-grid">
+        <div class="ul-footer-brand">
+            <span class="ul-logo-circle"><img src="{{ site.logo_url }}" alt="{{ site.brand_name }} logo" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/logo.png') }}';"></span>
+            <strong>{{ site.brand_name }}</strong>
+            <p>Skincare made for everyday confidence. Cash on delivery across Pakistan.</p>
+        </div>
+        <div>
+            <h3>Shop</h3>
+            <ul>
+                <li><a href="{{ url_for('collection', slug='skincare') }}">Shop All</a></li>
+                {% for category in nav_main_categories[:5] %}
+                <li><a href="{{ url_for('collection', slug=category.slug) }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <h3>Help</h3>
+            <ul>
+                <li><a href="{{ url_for('track_order') }}">Track Your Order</a></li>
+                <li><a href="{{ url_for('shipping') }}">Shipping Policy</a></li>
+                <li><a href="{{ url_for('returns') }}">Return &amp; Refund Policy</a></li>
+                <li><a href="{{ url_for('terms') }}">Terms of Service</a></li>
+                <li><a href="{{ url_for('privacy_policy') }}">Privacy Policy</a></li>
+                <li><a href="{{ url_for('about_us') }}">About Us</a></li>
+                <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+            </ul>
+        </div>
+        <div>
+            <h3>Contact Info</h3>
+            <ul class="ul-footer-contact">
+                <li><i class="fas fa-map-marker-alt"></i><span>{{ site.address }}</span></li>
+                <li><i class="fas fa-phone"></i>{% if site.phone_href %}<a href="{{ site.phone_href }}">{{ site.phone }}</a>{% else %}<span>{{ site.phone }}</span>{% endif %}</li>
+                <li><i class="fab fa-whatsapp"></i><a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
+                <li><i class="fas fa-envelope"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="ul-footer-bottom">
+        <div class="ul-footer-social">
+            <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+            {% for name, icon, url in site.socials %}
+            <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ name }}"><i class="{{ icon }}"></i></a>
+            {% endfor %}
+        </div>
+        <p class="ul-copyright">&copy; {{ site.year }} {{ site.brand_name|title }}. All rights reserved.</p>
+        {% if content.footer_copyright and '©' not in content.footer_copyright %}
+        <p class="ul-credit">{{ content.footer_copyright }}</p>
+        {% endif %}
+    </div>
+</footer>
+
+<a href="{{ site.whatsapp_chat_url }}" target="_blank" rel="noopener" class="ul-whatsapp" aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+</a>

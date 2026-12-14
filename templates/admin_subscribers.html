@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+{% block title %}Newsletter Subscribers{% endblock %}
+{% block heading %}Newsletter Subscribers{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <p class="admin-muted" style="margin:0;">{{ subscribers|length }} people subscribed from the website footer.</p>
+        {% if subscribers %}
+        <a class="admin-btn" href="{{ url_for('admin_subscribers', format='csv') }}"><i class="fas fa-download"></i> Download CSV</a>
+        {% endif %}
+    </div>
+    {% if subscribers %}
+    <table class="admin-table">
+        <thead><tr><th>Email</th><th>Subscribed On</th><th></th></tr></thead>
+        <tbody>
+            {% for s in subscribers %}
+            <tr id="sub-{{ s.id }}">
+                <td><a href="mailto:{{ s.email }}">{{ s.email }}</a></td>
+                <td>{{ s.created_at.strftime('%d %b %Y') }}</td>
+                <td style="text-align:right;"><button class="admin-btn danger" onclick="removeSubscriber({{ s.id }})">Remove</button></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="admin-muted" style="text-align:center;padding:30px 0;"><i class="fas fa-envelope-open-text" style="font-size:36px;display:block;margin-bottom:10px;color:#B4E6B4;"></i>No subscribers yet. Emails entered in the website's newsletter form will appear here.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function removeSubscriber(id) {
+    if (!confirm('Remove this subscriber?')) return;
+    fetch('/api/admin/subscribers/delete/' + id, { method: 'POST' })
+        .then(r => r.json())
+        .then(d => { if (d.success) document.getElementById('sub-' + id).remove(); else alert(d.message || 'Failed'); });
+}
+</script>
+{% endblock %}

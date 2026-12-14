@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Return & Refund Policy - Uplift Skincare Pakistan{% endblock %}
+{% block meta_description %}Read Uplift's returns and exchange policy for skincare orders in Pakistan.{% endblock %}
+
+{% block content %}
+<section style="padding: 60px 20px; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%); min-height: 100vh;">
+    <div class="container" style="max-width: 900px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #A9DFBF; font-size: 42px; margin-bottom: 30px;">Return &amp; Refund Policy</h1>
+        
+        <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(169, 223, 191, 0.15);">
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-bottom: 20px;">{{ site.return_days }}-Day Return Policy</h2>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 30px;">
+                We want you to be completely satisfied with your purchase. If for any reason you're not happy with your order, you can return it within {{ site.return_days }} days of delivery for a full refund or exchange.
+            </p>
+            
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-bottom: 20px;">Return Conditions</h2>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 20px;">To be eligible for a return, items must:</p>
+            <ul style="color: #666; line-height: 1.8; margin-bottom: 30px; padding-left: 30px;">
+                <li style="margin-bottom: 10px;">Be unused and in the same condition that you received it</li>
+                <li style="margin-bottom: 10px;">Be in the original packaging</li>
+                <li style="margin-bottom: 10px;">Have the receipt or proof of purchase</li>
+                <li style="margin-bottom: 10px;">Not be opened or used (for hygiene reasons)</li>
+            </ul>
+            
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-bottom: 20px;">How to Return</h2>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 20px;">
+                To initiate a return, please contact us on <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" style="color:#2E7D32;">WhatsApp</a>, call {{ site.phone }} or email <a href="mailto:{{ site.email }}" style="color:#2E7D32;">{{ site.email }}</a> with your order number. We'll share the return instructions with you.
+            </p>
+            
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-top: 40px; margin-bottom: 20px;">Refunds</h2>
+            <p style="color: #666; line-height: 1.8;">
+                Once we receive your return, we'll inspect it and notify you about the approval status. If approved, we will arrange your refund or exchange within 5-7 business days.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation - Uplift{% endblock %}
+
+{% block content %}
+<section class="order-confirmation section-padding">
+    <div class="container">
+        <div class="confirmation-box text-center">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>Thank You for Your Order!</h1>
+            <p class="confirmation-text">Your order has been placed successfully.</p>
+            <p class="order-number">Order Number: <strong>{{ order.order_number }}</strong></p>
+            
+            <div class="confirmation-actions">
+                <a href="{{ url_for('user_orders') }}" class="btn btn-primary">View Orders</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">Continue Shopping</a>
+            </div>
+        </div>
+        
+        <div class="order-details-box">
+            <div class="details-section">
+                <h2>Order Details</h2>
+                <div class="order-summary-table">
+                    <div class="summary-row">
+                        <span>Order Date:</span>
+                        <span>{{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Status:</span>
+                        <span class="status-badge status-{{ order.status }}">{{ order.status|capitalize }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="details-section">
+                <h2>Shipping Address</h2>
+                <address>
+                    {{ order.shipping_first_name }} {{ order.shipping_last_name }}<br>
+                    {{ order.shipping_address }}<br>
+                    {{ order.shipping_city }}, {{ order.shipping_postal_code }}<br>
+                    {{ order.shipping_country }}<br>
+                    Phone: {{ order.shipping_phone }}
+                </address>
+            </div>
+            
+            <div class="details-section">
+                <h2>Order Items</h2>
+                <div class="order-items-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.order_items %}
+                            <tr>
+                                <td>
+                                    <div class="product-cell">
+                                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                                        <span>{{ item.product.name }}</span>
+                                    </div>
+                                </td>
+                                <td>PKR {{ item.price|int }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>PKR {{ item.total|int }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3"><strong>Subtotal</strong></td>
+                                <td><strong>PKR {{ order.total_amount|int }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3"><strong>Shipping</strong></td>
+                                <td><strong>Free</strong></td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="3"><strong>Total</strong></td>
+                                <td><strong>PKR {{ order.total_amount|int }}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="help-section text-center">
+            <h3>Need Help?</h3>
+            <p>If you have any questions about your order, please contact our customer service.</p>
+            <a href="/pages/contact" class="btn btn-outline">Contact Us</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

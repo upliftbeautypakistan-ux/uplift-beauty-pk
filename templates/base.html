@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#B4E6B4">
+    <title>{% block title %}Uplift Skincare Pakistan{% endblock %}</title>
+    {#- Child templates may override these to customise search/share previews -#}
+    {%- if false %}{% block meta_description %}{% endblock %}{% block og_image %}{% endblock %}{% block og_type %}{% endblock %}{% endif %}
+    {%- with seo_title=self.title()|trim, seo_description=self.meta_description()|trim, seo_image=self.og_image()|trim, seo_type=self.og_type()|trim %}
+    {% include '_seo.html' %}
+    {%- endwith %}
+    
+    <!-- Favicon - UPDATED -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo.png') }}">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% set compact_header = True %}
+    {% include '_site_header.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container" style="padding-top: 20px;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                            <button class="alert-close">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include '_site_footer.html' %}
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% include '_site_scripts.html' %}
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Wishlist Functions - UPDATED -->
+    <script>
+        // Update wishlist count function
+        function updateWishlistCount() {
+            {% if current_user.is_authenticated %}
+            fetch('/api/wishlist/count')
+                .then(response => response.json())
+                .then(data => {
+                    document.querySelectorAll('#wishlistCount').forEach(badge => {
+                        badge.textContent = data.count;
+                    });
+                })
+                .catch(error => console.error('Error updating wishlist count:', error));
+            {% endif %}
+        }
+
+        // Show login message for wishlist when not authenticated
+        function showWishlistLoginMessage(event) {
+            event.preventDefault();
+            
+            // Create a styled toast message
+            const toast = document.createElement('div');
+            toast.textContent = 'Please login to view your wishlist';
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #2196F3;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 30px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Redirect to login after showing message
+            setTimeout(() => {
+                toast.remove();
+                window.location.href = '{{ url_for("login") }}';
+            }, 1500);
+        }
+
+        // Call on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateWishlistCount();
+            
+            // Add animation keyframes if not already present
+            if (!document.querySelector('#wishlistAnimation')) {
+                const style = document.createElement('style');
+                style.id = 'wishlistAnimation';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from {
+                            transform: translateX(100%);
+                            opacity: 0;
+                        }
+                        to {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{# Reusable bits for product cards. Import with:
+   {% from '_product_macros.html' import badges, buy_button, wish_button with context %} #}
+
+{% macro badges(product) -%}
+<div class="ul-badges">
+    {% if not product.in_stock %}<span class="ul-badge ul-badge--soldout">Sold Out</span>{% endif %}
+    {% if product.discount_percent %}<span class="ul-badge ul-badge--sale">{{ discount_label(product.price, product.compare_price) }}</span>{% endif %}
+    {% if product.badge %}<span class="ul-badge ul-badge--custom">{{ product.badge }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro buy_button(product, extra_class='') -%}
+{% if product.in_stock %}
+<button type="button" class="ul-card-btn {{ extra_class }}" data-add-to-cart="{{ product.id }}">
+    <i class="fas fa-shopping-bag"></i> Add to Cart
+</button>
+{% else %}
+<a class="ul-card-btn ul-card-btn--notify {{ extra_class }}" href="{{ url_for('product_detail', slug=product.slug) }}#notify">
+    <i class="far fa-bell"></i> Notify Me
+</a>
+{% endif %}
+{%- endmacro %}
+
+{% macro wish_button(product, extra_class='') -%}
+<button type="button" class="ul-wish {{ extra_class }}" data-wishlist-id="{{ product.id }}" aria-label="Add {{ product.name }} to wishlist">
+    <i class="far fa-heart"></i>
+</button>
+{%- endmacro %}

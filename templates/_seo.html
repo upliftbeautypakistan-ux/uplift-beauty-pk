@@ -1,0 +1,21 @@
+{# Shared SEO / social-share tags. Expects: seo_title, seo_description, seo_image, seo_type (optional) #}
+{%- set _desc = (seo_description or settings.get('meta_description') or default_meta_description) | striptags | replace('\n', ' ') | truncate(160, True, '…') -%}
+{%- set _url = canonical_url() -%}
+    <meta name="description" content="{{ _desc }}">
+{%- if is_noindex_page() %}
+    <meta name="robots" content="noindex, follow">
+{%- endif %}
+    <link rel="canonical" href="{{ _url }}">
+
+    <!-- Open Graph (WhatsApp / Facebook / Instagram link previews) -->
+    <meta property="og:site_name" content="Uplift">
+    <meta property="og:type" content="{{ seo_type or 'website' }}">
+    <meta property="og:title" content="{{ seo_title }}">
+    <meta property="og:description" content="{{ _desc }}">
+    <meta property="og:url" content="{{ _url }}">
+    <meta property="og:image" content="{{ (seo_image or default_share_image) | absolute_url }}">
+    <meta property="og:locale" content="en_PK">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ seo_title }}">
+    <meta name="twitter:description" content="{{ _desc }}">
+    <meta name="twitter:image" content="{{ (seo_image or default_share_image) | absolute_url }}">

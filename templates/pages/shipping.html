@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Shipping Information - Uplift Skincare Pakistan{% endblock %}
+{% block meta_description %}Shipping times, delivery areas and charges for Uplift skincare orders across Pakistan.{% endblock %}
+
+{% block content %}
+<section style="padding: 60px 20px; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%); min-height: 100vh;">
+    <div class="container" style="max-width: 900px; margin: 0 auto;">
+        <h1 style="text-align: center; color: #A9DFBF; font-size: 42px; margin-bottom: 30px;">Shipping Information</h1>
+        
+        <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(169, 223, 191, 0.15);">
+            {% if free_shipping.enabled %}
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-bottom: 20px;">Free Shipping</h2>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 30px;">
+                We offer free shipping on all orders of PKR {{ free_shipping.amount }} or more within Pakistan!
+            </p>
+            {% endif %}
+
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-bottom: 20px;">Delivery Time</h2>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 20px;">
+                Standard delivery time is 3-5 business days for major cities and 5-7 business days for remote areas.
+            </p>
+            
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-top: 40px; margin-bottom: 20px;">Shipping Rates</h2>
+            <ul style="color: #666; line-height: 1.8; margin-bottom: 20px; padding-left: 30px;">
+                {% if free_shipping.enabled %}
+                <li style="margin-bottom: 10px;">Orders of PKR {{ free_shipping.amount }} or more: FREE</li>
+                <li style="margin-bottom: 10px;">Orders under PKR {{ free_shipping.amount }}: {% if free_shipping.standard_cost > 0 %}PKR {{ '{:,.0f}'.format(free_shipping.standard_cost) }}{% else %}FREE{% endif %}</li>
+                {% else %}
+                <li style="margin-bottom: 10px;">Standard delivery: {% if free_shipping.standard_cost > 0 %}PKR {{ '{:,.0f}'.format(free_shipping.standard_cost) }}{% else %}FREE{% endif %}</li>
+                {% endif %}
+            </ul>
+            
+            <h2 style="color: #A9DFBF; font-size: 28px; margin-top: 40px; margin-bottom: 20px;">Order Tracking</h2>
+            <p style="color: #666; line-height: 1.8;">
+                You can check your order status anytime on our <a href="{{ url_for('track_order') }}" style="color:#2E7D32;font-weight:bold;">Track Order</a> page using your order number and phone number. If you gave us your email at checkout, we'll also email you when your order status changes.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Uplift</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #90EE90 0%, #C8E6C9 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            box-shadow: 4px 0 15px rgba(144, 238, 144, 0.2);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .admin-logo h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin: 5px 15px;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .admin-menu i {
+            font-size: 18px;
+            width: 25px;
+        }
+
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            color: #90EE90;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .admin-user-name {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(144, 238, 144, 0.2);
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 30px;
+        }
+
+        .stat-info h3 {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-info .stat-number {
+            color: #90EE90;
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .quick-actions h2 {
+            color: #90EE90;
+            font-size: 24px;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            border: 2px solid #C8E6C9;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #90EE90;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, #C8E6C9 0%, #B4E6B4 100%);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(144, 238, 144, 0.3);
+        }
+
+        .action-btn i {
+            font-size: 24px;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #90EE90;
+        }
+
+        @media (max-width: 968px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .admin-main {
+                padding: 20px;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Dashboard</h1>
+                <div class="admin-user">
+                    <div class="admin-user-avatar">
+                        {{ current_user.first_name[0] if current_user.first_name else 'A' }}
+                    </div>
+                    <span class="admin-user-name">{{ current_user.first_name or 'Admin' }}</span>
+                </div>
+            </div>
+
+            {% for text, link in reminders %}
+            <a href="{{ link }}" style="display:block;background:#FFF8E1;border-left:5px solid #FFB300;color:#5D4037;padding:14px 18px;border-radius:10px;margin-bottom:12px;text-decoration:none;">
+                <i class="fas fa-exclamation-triangle" style="color:#FFB300;"></i> {{ text }} <strong style="float:right;color:#2E7D32;">Fix &rarr;</strong>
+            </a>
+            {% endfor %}
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Products</h3>
+                        <div class="stat-number">{{ products_count }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Orders</h3>
+                        <div class="stat-number">{{ orders_count }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Users</h3>
+                        <div class="stat-number">{{ users_count }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>Total Revenue (excl. cancelled)</h3>
+                        <div class="stat-number">PKR {{ "{:,.0f}".format(revenue) }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-grid">
+                    <a href="{{ url_for('admin_add_product') }}" class="action-btn">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Product</span>
+                    </a>
+                    <a href="{{ url_for('admin_products') }}" class="action-btn">
+                        <i class="fas fa-edit"></i>
+                        <span>Manage Products</span>
+                    </a>
+                    <a href="{{ url_for('admin_hero_slides') }}" class="action-btn">
+                        <i class="fas fa-image"></i>
+                        <span>Edit Hero Slides</span>
+                    </a>
+                    <a href="{{ url_for('admin_bundle_images') }}" class="action-btn">
+                        <i class="fas fa-box-open"></i>
+                        <span>Manage Bundle Images</span>
+                    </a>
+                    <a href="{{ url_for('admin_reviews') }}" class="action-btn">
+                        <i class="fas fa-comments"></i>
+                        <span>Manage Reviews</span>
+                    </a>
+                    <a href="{{ url_for('admin_content') }}" class="action-btn">
+                        <i class="fas fa-palette"></i>
+                        <span>Edit Website Content</span>
+                    </a>
+                    <a href="{{ url_for('admin_settings') }}" class="action-btn">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Site Settings</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

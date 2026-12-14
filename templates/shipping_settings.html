@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping Settings - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #81C784 0%, #A5D6A7 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            box-shadow: 4px 0 15px rgba(129, 199, 132, 0.2);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .admin-logo h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin: 5px 15px;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .admin-menu i {
+            font-size: 18px;
+            width: 25px;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 40px;
+            max-width: 900px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(129, 199, 132, 0.1);
+        }
+
+        .admin-header h1 {
+            color: #81C784;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .admin-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .settings-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(129, 199, 132, 0.1);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #E3F2FD 0%, #F1F8E9 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #81C784;
+        }
+
+        .info-box h3 {
+            color: #81C784;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-box p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #81C784;
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #E8F5E9;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .currency-prefix {
+            background: #E8F5E9;
+            padding: 14px 20px;
+            border-radius: 12px 0 0 12px;
+            border: 2px solid #E8F5E9;
+            border-right: none;
+            color: #81C784;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .form-group input[type="number"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #E8F5E9;
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #A5D6A7;
+        }
+
+        .form-group small {
+            display: block;
+            color: #999;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .shipping-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .shipping-option {
+            background: #F9F9F9;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shipping-option:hover {
+            border-color: #A5D6A7;
+            background: #F1F8E9;
+        }
+
+        .shipping-option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .shipping-option label {
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .preview-section {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .preview-section h3 {
+            color: #81C784;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .preview-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .preview-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #E8F5E9;
+        }
+
+        .preview-line:last-child {
+            border-bottom: none;
+            font-size: 20px;
+            font-weight: bold;
+            color: #81C784;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 2px solid #81C784;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid #E8F5E9;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 16px;
+            background: linear-gradient(135deg, #A5D6A7 0%, #81C784 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(129, 199, 132, 0.3);
+        }
+
+        .btn-cancel {
+            padding: 16px 35px;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        @media (max-width: 968px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .shipping-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Shipping Settings</h1>
+                <p>Configure shipping costs for customer orders</p>
+            </div>
+
+            <div class="settings-container">
+                <div class="info-box">
+                    <h3><i class="fas fa-info-circle"></i> How Shipping Works</h3>
+                    <p>Set your shipping cost here. This amount will be added to the order total at checkout. You can set it to 0 for free shipping or any fixed amount.</p>
+                </div>
+
+                <form id="shippingForm">
+                    <div class="form-section">
+                        <h2><i class="fas fa-dollar-sign"></i> Shipping Cost</h2>
+                        
+                        <div class="form-group">
+                            <label>Fixed Shipping Rate</label>
+                            <div class="input-group">
+                                <div class="currency-prefix">PKR</div>
+                                <input 
+                                    type="number" 
+                                    id="shippingCost" 
+                                    name="shipping_cost" 
+                                    value="{{ shipping_cost }}" 
+                                    min="0" 
+                                    step="0.01" 
+                                    required
+                                >
+                            </div>
+                            <small>Enter 0 for free shipping, or set a fixed amount (e.g., 150 for PKR 150 shipping)</small>
+                        </div>
+
+                        <div class="shipping-options">
+                            <div class="shipping-option" onclick="setShippingCost(0)">
+                                <input type="radio" name="preset" id="free">
+                                <label for="free">Free Shipping (PKR 0)</label>
+                            </div>
+                            <div class="shipping-option" onclick="setShippingCost(150)">
+                                <input type="radio" name="preset" id="standard">
+                                <label for="standard">Standard (PKR 150)</label>
+                            </div>
+                            <div class="shipping-option" onclick="setShippingCost(250)">
+                                <input type="radio" name="preset" id="express">
+                                <label for="express">Express (PKR 250)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="preview-section">
+                        <h3><i class="fas fa-eye"></i> Checkout Preview</h3>
+                        <div class="preview-box">
+                            <div class="preview-line">
+                                <span>Subtotal:</span>
+                                <span>PKR 2,500.00</span>
+                            </div>
+                            <div class="preview-line">
+                                <span>Shipping:</span>
+                                <span id="previewShipping">PKR {{ "%.2f"|format(shipping_cost) }}</span>
+                            </div>
+                            <div class="preview-line">
+                                <span>Total:</span>
+                                <span id="previewTotal">PKR {{ "%.2f"|format(2500 + shipping_cost) }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn-cancel">Cancel</a>
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-save"></i> Save Shipping Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const shippingInput = document.getElementById('shippingCost');
+        const previewShipping = document.getElementById('previewShipping');
+        const previewTotal = document.getElementById('previewTotal');
+
+        function setShippingCost(amount) {
+            shippingInput.value = amount;
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const shipping = parseFloat(shippingInput.value) || 0;
+            const subtotal = 2500;
+            const total = subtotal + shipping;
+
+            previewShipping.textContent = `PKR ${shipping.toFixed(2)}`;
+            previewTotal.textContent = `PKR ${total.toFixed(2)}`;
+        }
+
+        shippingInput.addEventListener('input', updatePreview);
+
+        document.getElementById('shippingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const shipping_cost = document.getElementById('shippingCost').value;
+            
+            try {
+                const response = await fetch('{{ url_for("admin_shipping_settings") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ shipping_cost: shipping_cost })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    window.location.href = '{{ url_for("admin_dashboard") }}';
+                } else {
+                    alert('❌ Failed to save settings');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Failed to save settings');
+            }
+        });
+    </script>
+</body>
+</html>

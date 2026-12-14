@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results{% if query %} for "{{ query }}"{% endif %} - Uplift{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Enhanced Products Grid Layout */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+        padding: 1rem 0;
+    }
+
+    .product-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .product-image {
+        position: relative;
+        width: 100%;
+        padding-top: 100%; /* 1:1 Aspect Ratio */
+        overflow: hidden;
+    }
+
+    .product-image img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.08);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 2;
+    }
+
+    .product-actions {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 2;
+        opacity: 0;
+        transform: translateX(10px);
+        transition: all 0.3s ease;
+    }
+
+    .product-card:hover .product-actions {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .product-info {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        padding: 1.25rem;
+    }
+
+    .product-title {
+        margin-bottom: 0.75rem;
+        min-height: 2.8em;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-add-to-cart,
+    .btn-disabled {
+        margin-top: auto;
+        width: 100%;
+    }
+
+    /* Better spacing for search sections */
+    .search-header {
+        margin-bottom: 2.5rem;
+        text-align: center;
+    }
+
+    .search-form-page {
+        margin-bottom: 3rem;
+    }
+
+    .no-results {
+        padding: 3rem 1rem;
+    }
+
+    .search-suggestions {
+        margin: 2rem auto;
+        max-width: 600px;
+    }
+
+    .suggestions-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+    }
+
+    .popular-searches {
+        padding: 2rem 0;
+    }
+
+    .search-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.75rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-actions {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-title {
+            font-size: 0.95rem;
+            min-height: auto;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .products-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% from '_product_macros.html' import badges, buy_button, wish_button with context %}
+{% block content %}
+<section class="search-page section-padding">
+    <div class="container">
+        <div class="search-header">
+            {% if query %}
+            <h1 class="page-title">Search Results for "{{ query }}"</h1>
+            <p class="search-count">{{ products|length }} product(s) found</p>
+            {% else %}
+            <h1 class="page-title">Search Products</h1>
+            <p class="search-subtitle">Enter a search term to find products</p>
+            {% endif %}
+        </div>
+        
+        <!-- Search Bar -->
+        <div class="search-form-page">
+            <form action="{{ url_for('search') }}" method="GET" class="search-form-large">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search for products..." class="search-input-large">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </form>
+        </div>
+        
+        {% if query %}
+            {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <a href="{{ url_for('product_detail', slug=product.slug) }}">
+                            <img src="{{ product.image_url or url_for('static', filename='images/logo.png') }}" alt="{{ product.name }}" loading="lazy">
+                        </a>
+                        
+                        {{ badges(product) }}
+                        {{ wish_button(product) }}
+                    </div>
+                    
+                    <div class="product-info">
+                        <h3 class="product-title">
+                            <a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a>
+                        </h3>
+                        
+                        <div class="product-price">
+                            {% if product.discount_percent %}
+                            <span class="price-compare">PKR {{ "{:,.0f}".format(product.compare_price) }}</span>
+                            {% endif %}
+                            <span class="price-current">PKR {{ "{:,.0f}".format(product.price) }}</span>
+                        </div>
+                        {{ buy_button(product) }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results text-center">
+                <div class="no-results-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2>No products found</h2>
+                <p>Try searching with different keywords or browse our categories</p>
+                <div class="search-suggestions">
+                    <h3>Popular Searches:</h3>
+                    <div class="suggestions-list">
+                        <a href="{{ url_for('search') }}?q=cleanser" class="suggestion-tag">Cleanser</a>
+                        <a href="{{ url_for('search') }}?q=serum" class="suggestion-tag">Serum</a>
+                        <a href="{{ url_for('search') }}?q=moisturizer" class="suggestion-tag">Moisturizer</a>
+                        <a href="{{ url_for('search') }}?q=sunscreen" class="suggestion-tag">Sunscreen</a>
+                    </div>
+                </div>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a>
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="popular-searches">
+            <h2 class="text-center">Popular Searches</h2>
+            <div class="search-tags">
+                <a href="{{ url_for('search') }}?q=cleanser" class="search-tag">Cleanser</a>
+                <a href="{{ url_for('search') }}?q=serum" class="search-tag">Serum</a>
+                <a href="{{ url_for('search') }}?q=moisturizer" class="search-tag">Moisturizer</a>
+                <a href="{{ url_for('search') }}?q=sunscreen" class="search-tag">Sunscreen</a>
+                <a href="{{ url_for('search') }}?q=acne" class="search-tag">Acne Treatment</a>
+                <a href="{{ url_for('search') }}?q=vitamin c" class="search-tag">Vitamin C</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}{# card buttons are handled by _site_scripts.html #}{% endblock %}

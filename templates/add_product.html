@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #90EE90 0%, #B9F6CA 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            box-shadow: 4px 0 15px rgba(144, 238, 144, 0.2);
+        }
+
+        .admin-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .admin-logo h2 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .admin-logo p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin: 5px 15px;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .admin-menu i {
+            font-size: 18px;
+            width: 25px;
+        }
+
+        .admin-main {
+            flex: 1;
+            padding: 40px;
+            max-width: 900px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 25px 35px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+        }
+
+        .admin-header h1 {
+            color: #90EE90;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(144, 238, 144, 0.1);
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .form-section h2 {
+            color: #90EE90;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #E8F5E9;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #E8F5E9;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #B9F6CA;
+            box-shadow: 0 0 0 3px rgba(185, 246, 202, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-group small {
+            display: block;
+            color: #999;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid #E8F5E9;
+        }
+
+        .btn-submit {
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #B9F6CA 0%, #A5D6A7 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(144, 238, 144, 0.3);
+        }
+
+        .btn-cancel {
+            padding: 14px 35px;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        @media (max-width: 968px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            {% include '_admin_sidebar.html' %}
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>Add New Product</h1>
+            </div>
+
+            <div class="form-container">
+                <form id="productForm" method="POST">
+                    <div class="form-section">
+                        <h2>Basic Information</h2>
+                        
+                        <div class="form-group">
+                            <label>Product Name *</label>
+                            <input type="text" name="name" required placeholder="e.g., Vitamin C Brightening Serum">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Slug (URL) *</label>
+                            <input type="text" name="slug" required placeholder="e.g., vitamin-c-brightening-serum">
+                            <small>Used in product URL. Will be auto-generated from name</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" placeholder="Enter product description..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Ingredients <small style="color:#888;font-weight:normal;">(optional, shown in its own tab)</small></label>
+                            <textarea name="ingredients" placeholder="Aqua, Glycerin, Niacinamide..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Benefits <small style="color:#888;font-weight:normal;">(optional, one per line)</small></label>
+                            <textarea name="benefits" placeholder="Brightens skin&#10;Keeps skin hydrated"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>How to Use <small style="color:#888;font-weight:normal;">(optional)</small></label>
+                            <textarea name="how_to_use" placeholder="Apply on clean skin morning and night..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Badge on product card <small style="color:#888;font-weight:normal;">(optional, e.g. New, Best Seller, Limited)</small></label>
+                            <input type="text" name="badge" maxlength="40" list="badgeSuggestions" value="" placeholder="Leave empty for no badge">
+                            <datalist id="badgeSuggestions"><option value="New"><option value="Best Seller"><option value="New &amp; Improved"><option value="Limited Edition"><option value="Halal Certified"></datalist>
+                            <small style="color:#888;">"Sale %" and "Sold Out" badges are added automatically.</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h2>Pricing</h2>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Price (PKR) *</label>
+                                <input type="number" name="price" step="0.01" required placeholder="2500">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Compare at Price (PKR)</label>
+                                <input type="number" name="compare_price" step="0.01" placeholder="3200">
+                                <small>Original price for sale display</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h2>Inventory</h2>
+                        
+                        <div class="form-group">
+                            <label>Stock Quantity *</label>
+                            <input type="number" name="stock_quantity" value="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h2>Organization</h2>
+                        
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category_id">
+                                <option value="">Select a category</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                    <div class="form-group">
+                        <label>Product Image *</label>
+                        <input type="file" id="imageFile" accept="image/*" required style="margin-bottom: 10px; padding: 10px; border: 2px solid #E8F5E9; border-radius: 10px; width: 100%;">
+                        <button type="button" onclick="uploadImage()" class="btn-upload" style="padding: 10px 20px; background: #A5D6A7; color: white; border: none; border-radius: 10px; cursor: pointer; margin-bottom: 10px; width: 100%;">Upload Image</button>
+                        <input type="hidden" name="image_url" id="imageUrl" required>
+                        <div id="uploadStatus" style="margin-top: 10px; padding: 10px; border-radius: 8px; display: none;"></div>
+                        <div id="imagePreview" style="margin-top: 10px;"></div>
+                    </div>  
+                    
+                    <div class="form-section">
+                        <h2>Options</h2>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="is_featured" name="is_featured">
+                            <label for="is_featured">Featured Product (Show on homepage)</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="is_bestseller" name="is_bestseller">
+                            <label for="is_bestseller">Bestseller Product</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="is_active" name="is_active" checked>
+                            <label for="is_active">Active (Product visible on website)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <a href="{{ url_for('admin_products') }}" class="btn-cancel">Cancel</a>
+                        <button type="submit" class="btn-submit">Add Product</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    function uploadImage() {
+    const fileInput = document.getElementById('imageFile');
+    const file = fileInput.files[0];
+    const uploadStatus = document.getElementById('uploadStatus');
+    
+    if (!file) {
+        uploadStatus.style.display = 'block';
+        uploadStatus.style.background = '#ffebee';
+        uploadStatus.style.color = '#c62828';
+        uploadStatus.textContent = 'Please select an image first';
+        return;
+    }
+    
+    uploadStatus.style.display = 'block';
+    uploadStatus.style.background = '#e3f2fd';
+    uploadStatus.style.color = '#1976d2';
+    uploadStatus.textContent = 'Uploading...';
+    
+    const formData = new FormData();
+    formData.append('image', file);
+    
+    fetch('/api/upload-image', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('imageUrl').value = data.image_url;
+            document.getElementById('imagePreview').innerHTML = `<img src="${data.image_url}" style="max-width: 100%; max-height: 200px; border-radius: 10px; border: 2px solid #A5D6A7;">`;
+            uploadStatus.style.background = '#e8f5e9';
+            uploadStatus.style.color = '#2e7d32';
+            uploadStatus.textContent = '✓ Image uploaded successfully!';
+        } else {
+            uploadStatus.style.background = '#ffebee';
+            uploadStatus.style.color = '#c62828';
+            uploadStatus.textContent = 'Upload failed: ' + data.message;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        uploadStatus.style.background = '#ffebee';
+        uploadStatus.style.color = '#c62828';
+        uploadStatus.textContent = 'Upload failed. Please try again.';
+    });
+}
+
+// Auto-generate slug from name
+document.querySelector('input[name="name"]').addEventListener('input', function() {
+    const slug = this.value.toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim();
+    document.querySelector('input[name="slug"]').value = slug;
+});
+
+document.getElementById('productForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const imageUrl = document.getElementById('imageUrl').value;
+    if (!imageUrl) {
+        alert('Please upload an image first');
+        return;
+    }
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    formData.forEach((value, key) => {
+        if (key === 'is_featured' || key === 'is_bestseller' || key === 'is_active') {
+            data[key] = formData.has(key);
+        } else {
+            data[key] = value;
+        }
+    });
+    
+    fetch('{{ url_for("admin_add_product") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // ✅ ENHANCED: Show option to add more images
+            const addMoreImages = confirm(
+                '✅ Product added successfully!\n\n' +
+                'Would you like to add more product images now?\n' +
+                '(You can also do this later from the products list)'
+            );
+            
+            if (addMoreImages && data.product_id) {
+                // Redirect to image management page
+                window.location.href = `/admin/products/${data.product_id}/images`;
+            } else {
+                // Go back to products list
+                window.location.href = '{{ url_for("admin_products") }}';
+            }
+        } else {
+            alert(data.message || 'Failed to add product');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to add product');
+    });
+});
+    </script>
+</body>
+</html>
